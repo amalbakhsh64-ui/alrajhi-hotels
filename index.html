@@ -209,6 +209,11 @@ html:not(.day) .kp b{color:#fff}
 .nr small{display:block;font-size:10.5px;color:var(--mut)}
 .recenter{position:absolute;inset-inline-end:clamp(18px,3vw,40px);bottom:28px;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink);padding:9px 14px;border-radius:999px;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .35s,transform .35s}
 .recenter.show{opacity:1;pointer-events:auto;transform:none}
+.afback{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:none;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);padding:11px 18px;border-radius:999px;cursor:pointer;z-index:7}
+.afback .i{color:var(--gold)}
+body.isAf .afback{display:inline-flex}
+body.isAf #dock,body.isAf .explore{display:none!important}
+.lm.go{cursor:pointer;position:relative;padding-inline-end:26px}.lm.go small{color:var(--gold)}.lm.go .ar{position:absolute;right:8px;top:50%;width:13px;height:13px;margin-top:-6.5px;color:var(--gold2)}
 .hint3d{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);padding:8px 16px;border-radius:999px;font-size:12px;color:var(--ink2);white-space:nowrap}
 /* honest "coming soon" dialog for the quad room */
 .modal{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:color-mix(in oklab,var(--navy-deep) 55%,transparent);padding:20px}
@@ -345,6 +350,7 @@ html:not(.day) .mcard h3{color:var(--ink)}
       <div><span class="lg"><i class="lg-s"></i></span><span data-i="lgS">Street</span></div>
       <div><span class="lg"><i class="lg-t"></i></span><span data-i="lgT">Buildings · 3D</span></div>
     </div>
+    <button class="afback glass" id="afBack"><svg class="i flip" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-i="backMk">Back to Makkah map</span></button>
     <button class="explore glass" id="explore"><svg class="i" viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 7l8 2v12M3 21h18"/></svg><span id="exL"></span><svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
     <div class="dock" id="dock">
       <div class="dhead"><b id="dT"></b><span id="dS"></span><button class="dx" id="dX" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
@@ -373,7 +379,7 @@ html:not(.day) .mcard h3{color:var(--ink)}
       <div class="opts x" role="radiogroup" aria-label="Start point">
         <button class="opt" role="radio" aria-checked="true" data-start="lobby"><b data-i="oLobby">Hotel Lobby</b><span data-i="oLobbyS">Second floor</span></button>
         <button class="opt" role="radio" aria-checked="false" data-start="double1"><b data-i="oDouble">Double Room</b><span data-i="oDoubleS">24 m² · 2 beds</span></button>
-        <button class="opt" role="radio" aria-checked="false" data-start="quad"><b data-i="oQuad">Quad Room</b><span data-i="oQuadS">24 m² · 4 beds</span><em data-i="oQuadE">360° soon</em></button>
+        <button class="opt" role="radio" aria-checked="false" data-start="triple"><b data-i="oQuad">Quad Room</b><span data-i="oQuadS">24 m² · 4 beds</span></button>
       </div>
       <button class="cta" id="startTour"><span data-i="start">Start 360° tour</span><svg class="i flip" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <div class="svcs x"><span><svg class="i" viewBox="0 0 24 24"><path d="M5 17V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11M5 12h14M5 17h14v2M7 19v1M17 19v1M8 15h.01M16 15h.01"/></svg><i data-i="svc0" style="font-style:normal">Free shuttle 24/7</i></span><span><svg class="i" viewBox="0 0 24 24"><path d="M4 18h16M6 18a6 6 0 0 1 12 0M12 9V7M10 7h4"/></svg><i data-i="svc1" style="font-style:normal">Reception 24h</i></span><span><svg class="i" viewBox="0 0 24 24"><path d="M4 21V11M20 21V11M3 21h18M8 21v-6a4 4 0 0 1 8 0v6M12 4c-2 2-4 3-4 6h8c0-3-2-4-4-6zM12 2v2"/></svg><i data-i="svc2" style="font-style:normal">Prayer hall</i></span><span><svg class="i" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/></svg><i data-i="svc3" style="font-style:normal">Free Wi-Fi</i></span><span><svg class="i" viewBox="0 0 24 24"><path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 8V6M4 20h16"/></svg><i data-i="svc4" style="font-style:normal">Room service</i></span><span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M10 17V8h3a3 3 0 0 1 0 6h-3"/></svg><i data-i="svc5" style="font-style:normal">Parking</i></span></div>
@@ -437,6 +443,7 @@ const tween=(ms,fn)=>new Promise(ok=>{const t0=performance.now();(function f(n){
 const DICT={
 en:{mk:'Makkah',md:'Madinah',soon:'soon',cP:'Pick a hotel to fly in and see what\'s around it, then step inside in 360°.',legend:'Legend',lgH:'Our hotel',lgM:'Holy sites · 3D',lgL:'Landmark',lgR:'Major road',lgS:'Street',lgT:'Buildings · 3D',
  mkEy:'Hotels map · Makkah Al-Mukarramah',mkH:'Our hotels in <span>Makkah</span>',mkDT:'Hotels in Makkah',mkX:'Explore Makkah hotels',mdX:'Explore Madinah hotels',mkDS:'1 of 5 ready to explore',
+ afEy:'Holy sites · Arafat',afP:'The Mount of Mercy in Arafat, where pilgrims stand on the Day of Arafah. 18 km from Al-Haram.',afH:'Jabal <span>Al-Rahmah</span>',afDT:'',afDS:'',afX:'',
  mdEy:'Hotels map · Al-Madinah Al-Munawwarah',mdH:'Our hotels in <span>Madinah</span>',mdDT:'Hotels in Madinah',mdDS:'Hotel details coming soon',
  explore:'Explore in 3D',pkgL:'Package',tba:'To be announced',comingSoon:'Coming soon',hotelN:'Hotel',rateTbc:'Rating to be confirmed',detailsSoon:'Details soon',
  backMk:'Back to Makkah map',backMd:'Back to Madinah map',more:'Details',less:'Less',elafArea:'Al Maabdah · Makkah',elafName:'Elaf Al Sagryah Hotel',pkg:'Package',
@@ -450,6 +457,7 @@ en:{mk:'Makkah',md:'Madinah',soon:'soon',cP:'Pick a hotel to fly in and see what
  walk:'min walk',drive:'min drive',m:'m',km:'km',goTo:'Go to ',lift:'Take the lift to ',alt:'ALT',map3d:'3D CITY MAP',exploreA:'Explore {n} in 3D',langBtn:'العربية',brandT:'Our Hotels',brandS:'Makkah · Madinah'},
 ar:{mk:'مكة المكرمة',md:'المدينة المنورة',soon:'قريبًا',cP:'اختر فندقًا لتطير إليه وتشاهد ما حوله، ثم ادخله بجولة 360°.',legend:'دليل الخريطة',lgH:'فندقنا',lgM:'المشاعر المقدسة · ثلاثي الأبعاد',lgL:'معلم',lgR:'طريق رئيسي',lgS:'شارع',lgT:'مبانٍ ثلاثية الأبعاد',
  mkEy:'خريطة الفنادق · مكة المكرمة',mkH:'فنادقنا في <span>مكة المكرمة</span>',mkDT:'فنادق مكة المكرمة',mkX:'استكشف فنادق مكة',mdX:'استكشف فنادق المدينة',mkDS:'1 من 5 جاهز للاستكشاف',
+ afEy:'المشاعر المقدسة · عرفات',afP:'جبل الرحمة في مشعر عرفات، حيث يقف الحجاج يوم عرفة. على بُعد 18 كم من الحرم.',afH:'جبل <span>الرحمة</span>',afDT:'',afDS:'',afX:'',
  mdEy:'خريطة الفنادق · المدينة المنورة',mdH:'فنادقنا في <span>المدينة المنورة</span>',mdDT:'فنادق المدينة المنورة',mdDS:'تفاصيل الفنادق قريبًا',
  explore:'استكشف ثلاثي الأبعاد',pkgL:'الباقة',tba:'تُعلن قريبًا',comingSoon:'قريبًا',hotelN:'فندق',rateTbc:'التقييم قيد التأكيد',detailsSoon:'التفاصيل قريبًا',
  backMk:'العودة لخريطة مكة',backMd:'العودة لخريطة المدينة',more:'التفاصيل',less:'إخفاء',elafArea:'المعابدة · مكة المكرمة',elafName:'فندق إيلاف الصقرية',pkg:'الباقة',
@@ -474,7 +482,10 @@ const LMT={
  jomar:{en:['Jabal Omar','Towers by Al-Haram'],ar:['جبل عمر','أبراج بجوار الحرم']},
  nabawi:{en:['Al-Masjid An-Nabawi',"The Prophet's Mosque ﷺ"],ar:['المسجد النبوي','مسجد الرسول ﷺ']},
  baqi:{en:['Al-Baqi Cemetery','Jannat Al-Baqi'],ar:['مقبرة البقيع','بقيع الغرقد']},
- ghamama:{en:['Al-Ghamamah Mosque','Historic mosque'],ar:['مسجد الغمامة','مسجد تاريخي']}
+ ghamama:{en:['Al-Ghamamah Mosque','Historic mosque'],ar:['مسجد الغمامة','مسجد تاريخي']},
+ rahma:{en:['Jabal Al-Rahmah','Mount of Mercy · Arafat'],ar:['جبل الرحمة','عرفات']},
+ namirah:{en:['Namirah Mosque','Arafat'],ar:['مسجد نمرة','عرفات']},
+ arafat:{en:['Arafat · Jabal Al-Rahmah','18 km from Al-Haram · tap to visit'],ar:['عرفات · جبل الرحمة','18 كم من الحرم · اضغط للانتقال']}
 };
 const KIND={kaaba:{en:'Holy Mosque',ar:'الحرم'},hospital:{en:'Hospital',ar:'مستشفى'},clinic:{en:'Medical centre',ar:'مركز طبي'},pharmacy:{en:'Pharmacy',ar:'صيدلية'},bank:{en:'Bank',ar:'بنك'},cart:{en:'Supermarket',ar:'سوق'},mosque:{en:'Mosque',ar:'مسجد'},leaf:{en:'Historic site',ar:'موقع تاريخي'},mountain:{en:'Historic site',ar:'معلم تاريخي'}};
 
@@ -505,11 +516,13 @@ const starsHtml=(n,soon)=>n?Array.from({length:5},(_,i)=>`<span class="${i<n?'':
 const HOTELS={
  mk:[{id:'elaf',name:{en:'Elaf Al Sagryah Hotel',ar:'فندق إيلاف الصقرية'},area:{en:'Al Maabdah · Makkah',ar:'المعابدة · مكة المكرمة'},img:'a/elaf_card.jpg',imgD:'a/elaf_card_day.jpg',stars:null,pkg:null,ready:true},
      {ready:false},{ready:false},{ready:false},{ready:false}],
- md:[{ready:false},{ready:false},{ready:false}]
+ md:[{ready:false},{ready:false},{ready:false}],
+ af:[]
 };
 const CITY={
  mk:{file:'d/city_mk.json',view:{t:[-700,0,250],d:6900,pol:46,az:-18}},
- md:{file:'d/city_md.json',view:{t:[0,0,150],d:3600,pol:44,az:-15}}
+ md:{file:'d/city_md.json',view:{t:[0,0,150],d:3600,pol:44,az:-15}},
+ af:{file:'d/city_af.json',view:{t:[922,0,-78],d:1150,pol:58,az:-38}}
 };
 
 /* ---------- renderer ---------- */
@@ -582,9 +595,10 @@ void main(){
  c=mix(c,glass,foc*.8);
  float fl=floor(vW.y/3.4),col=floor((vW.x+vW.z)/3.2),fv=fract(vW.y/3.4);
  float on=step(.84,hash(vec2(fl,col)))*step(.3,fv)*step(fv,.85);
+ float aa=1.-smoothstep(.25,.7,max(fwidth(vW.y/3.4),fwidth((vW.x+vW.z)/3.2)));on*=aa;
  if(!roof){c+=vec3(1.,.8,.5)*on*(.08+.22*foc);}
  else c=mix(c,vec3(.13,.26,.42),.45+.3*foc);
- c+=vec3(.25,.6,1.)*smoothstep(.95,1.,hy)*(roof?0.:.3);
+ c+=vec3(.25,.6,1.)*smoothstep(.95,1.,hy)*(roof?0.:.12)*aa;
  vec3 dc=mix(vec3(.70,.75,.83),vec3(.98,.97,.94),hy)*(.74+.32*sh);if(roof)dc=vec3(.95,.94,.91);dc=mix(dc,vec3(.6,.74,.9)*(.8+.3*sh),foc*.5);
  c=mix(c,dc,uDay);
  if(kd>.5&&kd<1.5){c=mix(vec3(.78,.74,.66),vec3(1.,.97,.9),hy)*(.66+.4*sh);if(roof)c=vec3(.96,.94,.88);else c=mix(c,mix(vec3(1.,.8,.48)*1.15,c*.6,uDay),archO(vW,n,6.5,8.5));}
@@ -609,18 +623,23 @@ const lmVS=`varying vec3 vN;varying vec3 vW;void main(){vec4 p=vec4(position,1.)
 p=instanceMatrix*p;nn=mat3(instanceMatrix)*nn;
 #endif
 vec4 w=modelMatrix*p;vW=w.xyz;vN=normalize(mat3(modelMatrix)*nn);gl_Position=projectionMatrix*viewMatrix*w;}`;
-const lmFS=`uniform vec3 uC;uniform float uE;uniform float uArch;uniform vec4 uCy;uniform vec3 uFog;uniform float uFogD;uniform float uDay;uniform vec3 uBg;varying vec3 vN;varying vec3 vW;${FOGF}
+const lmFS=`uniform vec3 uC;uniform float uE;uniform float uArch;uniform float uWin;uniform vec4 uCy;uniform vec3 uFog;uniform float uFogD;uniform float uDay;uniform vec3 uBg;varying vec3 vN;varying vec3 vW;${FOGF}
 void main(){vec3 n=normalize(vN);float l=max(dot(n,normalize(vec3(-.45,.75,.35))),0.);float l2=max(dot(n,normalize(vec3(.5,.3,-.6))),0.);
  vec3 c=uC*(.4+.6*l+.16*l2)+uC*uE;
  if(uArch>0.&&abs(n.y)<.5){float s=abs(n.x)>abs(n.z)?vW.z:vW.x;if(uCy.w>0.)s=atan(vW.z-uCy.y,vW.x-uCy.x)*uCy.z;
   float u=fract(s/6.5);float v=fract(vW.y/8.5);
   float o=step(abs(u-.5),.27)*step(.16,v)*(v<.58?1.:step(length(vec2((u-.5)/.27,(v-.58)/.27)),1.));
   c=mix(c,mix(vec3(1.,.82,.5)*1.2,c*.62,uDay),o*uArch);}
+ if(uWin>0.&&abs(n.y)<.5){float s=abs(n.x)>abs(n.z)?vW.z:vW.x;vec2 q=vec2(s/3.6,vW.y/4.2);vec2 f=fract(q),id=floor(q);
+  float w=step(.2,f.x)*step(f.x,.8)*step(.22,f.y)*step(f.y,.82);float aa=1.-smoothstep(.3,.8,max(fwidth(q.x),fwidth(q.y)));
+  float lit=step(.5,fract(sin(dot(id,vec2(127.1,311.7)))*43758.5453));
+  vec3 nightW=mix(c*.5,vec3(1.,.82,.52)*.85,lit);vec3 dayW=c*.72+vec3(.02,.04,.07);
+  c=mix(c*mix(.55,1.,uDay),mix(nightW,dayW,uDay),w*aa*uWin);c=mix(c,mix(c*.6+vec3(.16,.12,.07),c,uDay),(1.-aa)*uWin*.5);}
  float d=length(vW-cameraPosition);float e=pow(edgeF(vW),.35);
  gl_FragColor=vec4(mix(uBg,mix(c,uFog,fogF(d)*.8),e),1.);}`;
 const lmCache={};
-function lmMat(hex,e=0,arch=0,cy){const k=hex+e+arch+(cy?cy.join():'');if(lmCache[k])return lmCache[k];
-  return lmCache[k]=new THREE.ShaderMaterial({vertexShader:lmVS,fragmentShader:lmFS,uniforms:{uC:{value:new THREE.Color(hex)},uE:{value:e},uArch:{value:arch},uCy:{value:cy?new THREE.Vector4(cy[0],cy[1],cy[2],1):new THREE.Vector4()},
+function lmMat(hex,e=0,arch=0,cy,win=0){const k=hex+e+arch+(cy?cy.join():'')+'w'+win;if(lmCache[k])return lmCache[k];
+  return lmCache[k]=new THREE.ShaderMaterial({extensions:{derivatives:true},vertexShader:lmVS,fragmentShader:lmFS,uniforms:{uC:{value:new THREE.Color(hex)},uE:{value:e},uArch:{value:arch},uWin:{value:win},uCy:{value:cy?new THREE.Vector4(cy[0],cy[1],cy[2],1):new THREE.Vector4()},
    uFog:U.uFog,uFogD:U.uFogD,uDay:U.uDay,uBg:U.uBg,uExt:U.uExt}})}
 const ADD=[];const addM=m=>{ADD.push(m);return m};
 
@@ -642,6 +661,9 @@ async function buildCity(key,prog){
   const C=CITY[key];const data=await (await fetch(C.file)).json();prog&&prog(.35);
   const o=data.origin;const G=(lat,lon)=>geoXZ(o,lat,lon);
   const grp=new THREE.Group();const dem=makeDem(data.dem);
+  if(key==='mk'){const K0=G(21.422487,39.826206),lv=dem.at(K0[0],K0[1]),d=data.dem;
+    for(let j=0;j<d.nz;j++)for(let i=0;i<d.nx;i++){const x=d.x0+i*d.step,z=d.z0+j*d.step,ex=(x-K0[0]-(x<K0[0]?-90:30))/(x<K0[0]?360:230),ez=(z-K0[1]-(z<K0[1]?-20:10))/(z<K0[1]?350:290),r=Math.hypot(ex,ez);
+      if(r<1.25){let m=Math.max(0,(r-.95)/.3);m=m*m*(3-2*m);const k=j*d.nx+i;dem.f[k]=lv+(dem.f[k]-lv)*m}}}
   // terrain
   const {nx,nz,x0,z0,step}=data.dem;
   const g=new THREE.PlaneGeometry((nx-1)*step,(nz-1)*step,nx-1,nz-1);g.rotateX(-Math.PI/2);
@@ -651,14 +673,18 @@ async function buildCity(key,prog){
   const terr=new THREE.Mesh(g,new THREE.ShaderMaterial({vertexShader:terrVS,fragmentShader:terrFS,uniforms:U,extensions:{derivatives:true}}));
   grp.add(terr);
   const baseMat=new THREE.MeshBasicMaterial({color:FOG});
-  const base=new THREE.Mesh(new THREE.PlaneGeometry(80000,80000),baseMat);base.rotation.x=-Math.PI/2;base.position.y=(data.dem.floor||0)*EX-6;grp.add(base);
+  const base=new THREE.Mesh(new THREE.PlaneGeometry(80000,80000),baseMat);base.rotation.x=-Math.PI/2;{let mn=1e9;for(let i=0;i<dem.f.length;i++)if(dem.f[i]<mn)mn=dem.f[i];base.position.y=Math.min(data.dem.floor||0,mn)*EX-6;}grp.add(base);
   prog&&prog(.5);
   // zones: where procedural landmarks replace the open-data footprints, and Jabal Omar towers to tint
   const K=key==='mk'?G(21.422487,39.826206):null;
   const jw=key==='mk'?G(...JAM.w):null,ja=key==='mk'?G(...JAM.a):null,ju=key==='mk'?G(...JAM.u):null;
   let jux=0,juz=0;if(jw){const dx=ju[0]-ja[0],dz=ju[1]-ja[1],l=Math.hypot(dx,dz);jux=dx/l;juz=dz/l}
   const JO=key==='mk'?G(21.42216,39.81853):null;
-  const clear=(cx,cz)=>{if(!K)return false;const rx=cx-K[0],rz=cz-K[1];if(rx>-214&&rx<166&&rz>-180&&rz<216)return true;
+  const CLK=key==='mk'?(data.lm.find(l=>l.k==='clock')||{}).p:null;
+  const RA=key==='af'?(data.lm.find(l=>l.k==='rahma')||{}).p:null;
+  const clear=(cx,cz,h)=>{if(RA){const x=cx-RA[0],z=cz-RA[1],u=x*Math.cos(RAHMA.rot)+z*Math.sin(RAHMA.rot),v=-x*Math.sin(RAHMA.rot)+z*Math.cos(RAHMA.rot);return Math.hypot(u/RAHMA.a,v/RAHMA.b)<1.45}if(!K)return false;const rx=cx-K[0],rz=cz-K[1];if(rx>-330&&rx<182&&rz>-262&&rz<238)return true;
+    if(key==='mk'&&MUALLA.some(pl=>inPoly(cx,cz,pl)))return true;
+    if(CLK&&h>=35&&Math.abs(cx-CLK[0])<160&&cz-CLK[1]>-140&&cz-CLK[1]<110)return true;
     const dx=cx-jw[0],dz=cz-jw[1],s=dx*jux+dz*juz,p=-dx*juz+dz*jux;return s>JAM.s0-15&&s<JAM.s1+15&&Math.abs(p)<50};
   // buildings
   const A=b64(data.b,Int16Array);const spec={};data.spec.forEach(s=>spec[s.i]=s.k);
@@ -670,7 +696,7 @@ async function buildCity(key,prog){
     const ring=[];let cx=0,cz=0,mnx=1e9,mxx=-1e9,mnz=1e9,mxz=-1e9;
     for(let k=0;k<n;k++){const x=A[p+2*k],z=A[p+2*k+1];ring.push(new THREE.Vector2(x,z));cx+=x;cz+=z;mnx=Math.min(mnx,x);mxx=Math.max(mxx,x);mnz=Math.min(mnz,z);mxz=Math.max(mxz,z)}p+=2*n;cx/=n;cz/=n;
     bi++;
-    if(!kd&&clear(cx,cz))continue;
+    if(!kd&&clear(cx,cz,h))continue;
     if(!kd&&JO&&h>=40&&Math.hypot(cx-JO[0],cz-JO[1])<330)kd=4;
     const top=bz+3+h;
     if(kd){info.top[kd]=Math.max(info.top[kd]||-1e9,top);if(kd===3)info.k3.push([cx,cz,top]);if(kd===1&&key==='md'&&(!info.box1||(mxx-mnx)>(info.box1[2]-info.box1[0])))info.box1=[mnx,mnz,mxx,mxz]}
@@ -692,10 +718,10 @@ async function buildCity(key,prog){
     if(T.w){const geo=ribbon(R,T.w,dem,T.lift);grp.add(new THREE.Mesh(geo,roadMat(T.c,T.a,0,false,T.d)))}
     else{const lp=[];let q=0;while(q<R.length){const n=R[q++];for(let k=0;k<n-1;k++){const ax=R[q+2*k],az=R[q+2*k+1],bx=R[q+2*k+2],bz=R[q+2*k+3];lp.push(ax,dem.hy(ax,az)+T.lift,az,bx,dem.hy(bx,bz)+T.lift,bz)}q+=2*n}
       const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));
-      const lm=addM(new THREE.LineBasicMaterial({color:T.c,transparent:true,opacity:T.a,blending:THREE.AdditiveBlending,depthWrite:false}));lm.userData={n:T.c,d:T.d};lineMats.push(lm);
+      const lm=noStack(addM(new THREE.LineBasicMaterial({color:T.c,transparent:true,opacity:T.a,blending:THREE.AdditiveBlending,depthWrite:false})));lm.userData={n:T.c,d:T.d};lineMats.push(lm);
       grp.add(new THREE.LineSegments(lg,lm))}
   });
-  const c={key,data,grp,dem,terr,bld,baseMat,lineMats,lm:data.lm.slice(),pois:(data.pois||[]).filter(p=>p.k!=='ijaba'&&p.k!=='clinic'),labels:[],rise:[],G,info};
+  const c={key,data,grp,dem,terr,bld,baseMat,lineMats,lm:data.lm.filter(l=>l.k!=='clock'),pois:(data.pois||[]).filter(p=>p.k!=='ijaba'&&p.k!=='clinic'),labels:[],rise:[],G,info};
   // landmarks
   const lmk={};data.lm.forEach(l=>lmk[l.k]=l);
   if(key==='mk'){
@@ -703,17 +729,22 @@ async function buildCity(key,prog){
     if(lmk.clock)buildClock(c,lmk.clock.p[0],lmk.clock.p[2]*EX,lmk.clock.p[1]);
     buildJamarat(c,ja,jw,ju);
     if(lmk.hira)buildHira(c,lmk.hira);
+    buildMualla(c);{const A=G(21.3547,39.9839);c.lm.push({k:'arafat',ic:'mountain',p:[A[0],A[1],0],hy:dem.hy(3500,1500)+60})}{const m=c.lm.find(l=>l.k==='mualla');if(m){m.p=[-1772,-55,0];m.hy=null}}
     c.lm.push({k:'jomar',ic:'tower',p:[JO[0],JO[1],0],hy:dem.hy(JO[0],JO[1])+250});
     const m=c.lm.find(l=>l.k==='mina');if(m){m.ic='bridge';m.p=[jw[0],jw[1],0];m.hy=dem.hy(jw[0],jw[1])+110}
   }
+  if(key==='af'&&lmk.rahma){buildRahma(c,lmk.rahma);c.lm.forEach(l=>{if(l.k==='rahma')l.ic='mountain'})}
   if(key==='md'&&lmk.nabawi){const n=lmk.nabawi;grp.add(beam(n.p[0],dem.hy(n.p[0],n.p[1]),n.p[1],'#f3dfa6',200,70,.2));buildNabawi(c)}
   // hotel beams
   c.hotels=data.hotels.map(h=>{const y=dem.hy(h.p[0],h.p[1]);const b=beam(h.p[0],y,h.p[1],'#e9c06a',900,18,.55);grp.add(b);const r=ringMesh(h.p[0],y+3,h.p[1],'#e9c06a',260);grp.add(r);return Object.assign({},h,{y,beam:b,ring:r})});
   prog&&prog(.95);
   return c;
 }
-function roadMat(col,a,flow,route,dcol){return addM(new THREE.ShaderMaterial({vertexShader:roadVS,fragmentShader:roadFS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
-  uniforms:{uCol:{value:new THREE.Color(col)},uColD:{value:new THREE.Color(dcol||col)},uDay:U.uDay,uA:{value:a},uTime:U.uTime,uFlow:{value:flow},uDraw:{value:1e9},uFog:U.uFog,uFogD:U.uFogD,uExt:U.uExt,uK:route?{value:1}:U.uRoadK}}))}
+let stRef=1;
+/* each road layer draws a pixel once (stencil) and sits just above the ground (polygon offset): no bright build-up at junctions, no shimmer when moving */
+function noStack(m){m.stencilWrite=true;m.stencilRef=(stRef++%250)+1;m.stencilFunc=THREE.NotEqualStencilFunc;m.stencilZPass=THREE.ReplaceStencilOp;m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-6;return m}
+function roadMat(col,a,flow,route,dcol){return noStack(addM(new THREE.ShaderMaterial({vertexShader:roadVS,fragmentShader:roadFS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+  uniforms:{uCol:{value:new THREE.Color(col)},uColD:{value:new THREE.Color(dcol||col)},uDay:U.uDay,uA:{value:a},uTime:U.uTime,uFlow:{value:flow},uDraw:{value:1e9},uFog:U.uFog,uFogD:U.uFogD,uExt:U.uExt,uK:route?{value:1}:U.uRoadK}})))}
 function ribbon(R,w,dem,lift,isPts){
   const pos=[],uv=[],idx=[];let q=0,vi=0;
   const lines=[];if(isPts)lines.push(R);else while(q<R.length){const n=R[q++];const l=[];for(let k=0;k<n;k++)l.push([R[q+2*k],R[q+2*k+1]]);q+=2*n;lines.push(l)}
@@ -749,8 +780,38 @@ function buildHaram(c,K){
   const dem=c.dem,base=dem.hy(K[0],K[1])-1;const grp=new THREE.Group();grp.position.set(K[0],base,K[1]);c.grp.add(grp);
   const marble='#ebe5d7';
   // main mosque body with the courtyard open around the Kaaba
-  const body=rrect(-212,-178,166,214,34);body.holes.push(circPath(100));
+  const P2=pts=>{const s=new THREE.Shape();pts.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));s.closePath();return s};
+  // marble plazas all round (the open courtyards pilgrims pray in), lamp masts on them
+  const plaza=P2([[-430,-330],[-120,-370],[150,-330],[255,-230],[250,60],[205,250],[175,300],[-205,300],[-360,240],[-445,60]]);
+  grp.add(rise(c,mesh(extrudeY(plaza,30,-28.5),lmMat('#d6d0c3',.04)),420,700));
+  // main mosque: Ottoman/Saudi core, King Fahd wing to the west, the Masa'a to the east (stylised outline)
+  const outline=[[-150,-238],[60,-252],[150,-210],[178,-120],[176,40],[166,170],[100,222],[-60,228],[-185,200],[-305,118],[-318,-40],[-255,-172]];
+  const body=P2(outline);body.holes.push(circPath(100));
   const B=rise(c,mesh(extrudeY(body,48,-20),lmMat(marble,.06,1)),500,1000);grp.add(B);
+  // roof: second storey set back, parapet light line, small roof domes over the King Fahd wing
+  const roof2=P2([[-120,-205],[50,-218],[125,-185],[148,-110],[146,30],[138,150],[85,192],[-55,197],[-165,172],[-275,102],[-285,-35],[-228,-150]]);roof2.holes.push(circPath(112));
+  grp.add(rise(c,mesh(extrudeY(roof2,9,28),lmMat('#f2ede2',.08,1)),700,800));
+  const edge=new THREE.Group();outline.forEach((a,i)=>{const b=outline[(i+1)%outline.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);const e=mesh(new THREE.BoxGeometry(L,1.2,1.4),lmMat('#ffd98a',1.3),(a[0]+b[0])/2,28.6,(a[1]+b[1])/2);e.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);edge.add(e)});grp.add(rise(c,edge,900,500));
+  {const dg2=new THREE.SphereGeometry(5.5,14,7,0,Math.PI*2,0,Math.PI/2),L=[];for(let x=-290;x<=-120;x+=24)for(let z=-150;z<=180;z+=24){if(Math.hypot(x,z)<150)continue;
+     let ins=false;for(let i=0,j=outline.length-1;i<outline.length;j=i++){const a=outline[i],b=outline[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])ins=!ins}if(ins&&Math.abs(x+300)>30)L.push([x,z])}
+   const di=new THREE.InstancedMesh(dg2,lmMat('#f4efe4',.12),L.length);const M2=new THREE.Matrix4();L.forEach(([x,z],i)=>{M2.makeTranslation(x,28,z);di.setMatrixAt(i,M2)});grp.add(rise(c,di,1000,600,'back'))}
+  // the Masa'a (Safa to Marwa gallery) along the east side, domes over Safa and Marwa
+  {const sa=[150,150],ma=[132,-205],dx=ma[0]-sa[0],dz=ma[1]-sa[1],L=Math.hypot(dx,dz),ang=-Math.atan2(dz,dx);const m=new THREE.Group();m.position.set((sa[0]+ma[0])/2,0,(sa[1]+ma[1])/2);m.rotation.y=ang;
+   m.add(mesh(new THREE.BoxGeometry(L+20,58,44),lmMat('#efe9dc',.07,1),0,9,0));m.add(mesh(new THREE.BoxGeometry(L+22,1.3,46),lmMat('#ffd98a',1.2),0,38.6,0));
+   for(let t=-L/2+18;t<L/2-10;t+=21){m.add(mesh(new THREE.SphereGeometry(6.5,16,8,0,Math.PI*2,0,Math.PI/2),lmMat('#f6f1e6',.14),t,38,0))}
+   [-1,1].forEach(sd=>{m.add(mesh(new THREE.CylinderGeometry(15,16,8,24),lmMat('#f3eee3',.1),sd*(L/2+2),41,0));const d=mesh(new THREE.SphereGeometry(14,24,12,0,Math.PI*2,0,Math.PI/2),lmMat('#f6f1e6',.16),sd*(L/2+2),45,0);d.scale.y=.8;m.add(d)});
+   grp.add(rise(c,m,800,900))}
+  // King Fahd gate on the west front: three small domes between its two minarets
+  {const gw=new THREE.Group();gw.position.set(-318,0,-11);gw.add(mesh(new THREE.BoxGeometry(18,52,46),lmMat('#efe9dc',.08,1),0,6,0));
+   [-14,0,14].forEach(z=>{const d=mesh(new THREE.SphereGeometry(z?5.5:8,16,8,0,Math.PI*2,0,Math.PI/2),lmMat('#f6f1e6',.16),0,32,z);gw.add(d)});grp.add(rise(c,gw,900,700))}
+  // lamp masts on the plazas
+  {const LP=[];for(let x=-420;x<=240;x+=34)for(let z=-350;z<=290;z+=34){let ins=false,inb=false;const pl=[[-430,-330],[-120,-370],[150,-330],[255,-230],[250,60],[205,250],[175,300],[-205,300],[-360,240],[-445,60]];
+     for(let i=0,j=pl.length-1;i<pl.length;j=i++){const a=pl[i],b=pl[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])ins=!ins}
+     for(let i=0,j=outline.length-1;i<outline.length;j=i++){const a=outline[i],b=outline[j];if((a[1]>z+14)!==(b[1]>z+14)&&x<(b[0]-a[0])*(z+14-a[1])/(b[1]-a[1])+a[0])inb=!inb}
+     if(ins&&!inb&&!(x>150&&z>-240&&z<180)&&!(z>-30&&z<10&&x<-290))LP.push([x,z])}
+   const pg2=new THREE.CylinderGeometry(.5,.7,16,6).translate(0,8,0),hg=new THREE.SphereGeometry(1.6,8,6).translate(0,16.5,0);
+   const pi=new THREE.InstancedMesh(pg2,lmMat('#9a9488',.05),LP.length),hi=new THREE.InstancedMesh(hg,lmMat('#fff1c8',1.8),LP.length);const M3=new THREE.Matrix4();
+   LP.forEach(([x,z],i)=>{M3.makeTranslation(x,1.5,z);pi.setMatrixAt(i,M3);hi.setMatrixAt(i,M3)});grp.add(rise(c,pi,1000,500));grp.add(rise(c,hi,1000,500))}
   // mataf: three-level ring galleries facing the Kaaba
   const ringS=new THREE.Shape();ringS.absarc(0,0,100,0,Math.PI*2,false);ringS.holes.push(circPath(78));
   grp.add(rise(c,mesh(extrudeY(ringS,40,-18),lmMat('#f1ece1',.08,1,[K[0],K[1],78])),750,900));
@@ -767,7 +828,14 @@ function buildHaram(c,K){
   kb.add(mesh(new THREE.BoxGeometry(15,19,13).translate(0,9.5,0),lmMat('#0e0e11',0)));
   kb.add(mesh(new THREE.BoxGeometry(15.5,1.8,13.5),lmMat('#e7c77c',.7),0,13.6,0));
   kb.add(mesh(new THREE.BoxGeometry(15.6,.6,13.6),lmMat('#e7c77c',.5),0,1.2,0));
+  // Kaaba door (gold, NE face), Hijr Ismail (semicircle wall, NW face), Maqam Ibrahim (gilded cage) in front of the door
+  kb.add(mesh(new THREE.BoxGeometry(.6,5.5,3.2),lmMat('#f0cf7a',1),7.8,6.2,2.2));
+  {const hs=new THREE.Shape();hs.absarc(0,0,12,Math.PI,0,true);hs.absarc(0,0,10.6,0,Math.PI,false);const hj=mesh(extrudeY(hs,2.2,0),lmMat('#f4f1ea',.3),0,0,-6.6);hj.rotation.y=Math.PI;kb.add(hj)}
+  {const mq=new THREE.Group();mq.position.set(19,0,-2);mq.add(mesh(new THREE.CylinderGeometry(1.4,1.6,.6,12),lmMat('#e6e1d6',.2),0,.3,0));
+   mq.add(mesh(new THREE.CylinderGeometry(1.25,1.25,2.6,12,1,true),lmMat('#f0cf7a',.9),0,1.9,0));const d=mesh(new THREE.SphereGeometry(1.35,12,8,0,Math.PI*2,0,Math.PI/2),lmMat('#f0cf7a',1),0,3.2,0);d.scale.y=1.3;mq.add(d);kb.add(mq)}
   grp.add(rise(c,kb,1100,700,'back'));
+  // marble bands on the mataf floor
+  [30,46,62].forEach(r=>{const rg=mesh(new THREE.RingGeometry(r,r+.9,96).rotateX(-Math.PI/2),lmMat('#cfc7b6',.2),0,11.08,0);grp.add(rise(c,rg,900,300))});
   const halo=glowSprite('rgba(255,244,214,.9)','rgba(255,214,140,.25)',150);halo.position.y=14;halo.visible=false;grp.add(halo);c.rise.push({o:halo,at:1500,dur:1,kind:'show'});
   // brown domes of the old portico on the ring
   const dg=new THREE.SphereGeometry(4.6,12,6,0,Math.PI*2,0,Math.PI/2);const nd=64;const dm=new THREE.InstancedMesh(dg,lmMat('#8b5b3b',.08),nd);const M=new THREE.Matrix4();
@@ -777,7 +845,7 @@ function buildHaram(c,K){
   const pz=new THREE.Shape();pz.moveTo(-205,-214);pz.lineTo(170,-214);pz.lineTo(170,-306);pz.lineTo(-205,-306);
   grp.add(rise(c,mesh(extrudeY(pz,3,dem.hy(K[0],K[1]+260)-base-1.5),lmMat('#ece6da',.14)),800,500));
   // minarets with green bands (approximate positions at the main gates)
-  const mins=[[-25,214],[15,214],[-212,32],[-212,-10],[-190,-150],[-156,-178],[-22,-178],[18,-178],[205,150],[205,-118]];
+  const mins=[[-25,228],[15,228],[-318,14],[-318,-36],[-262,-176],[-226,-196],[-22,-250],[18,-252],[176,168],[160,-214],[176,-150]];
   const KA=c.G(21.42715,39.82290);mins.push([KA[0]-K[0]-35,KA[1]-K[1]-250],[KA[0]-K[0]+35,KA[1]-K[1]-250]);
   mins.forEach(([x,z],i)=>{const m=minaret(120);m.position.set(x,dem.hy(K[0]+x,K[1]+z)-base,z);grp.add(rise(c,m,1250+i*110,800,'back'))});
   c.grp.add(beam(K[0],base,K[1],'#f3dfa6',300,95,.24));
@@ -811,8 +879,9 @@ function drawClock(){if(!clockTex)return;const cvs=clockTex.image,x=cvs.getConte
   x.fillStyle='#c9a24e';x.beginPath();x.arc(0,0,s*.03,0,Math.PI*2);x.fill();x.setTransform(1,0,0,1,0,0);clockTex.needsUpdate=true}
 function buildClock(c,x,y,z){
   const g=new THREE.Group();g.position.set(x,y-3,z);c.grp.add(g);
-  const stone=lmMat('#a8916a',.07,.35),light=lmMat('#c4ae87',.1),pale=lmMat('#bea782',.1),green=lmMat('#2fd27f',1.4),gold=lmMat('#e3c06c',.6);
+  const stone=lmMat('#a8916a',.07,0,null,1),light=lmMat('#c4ae87',.1),pale=lmMat('#bea782',.1),green=lmMat('#2fd27f',1.4),gold=lmMat('#e3c06c',.6);
   g.add(mesh(new THREE.BoxGeometry(72,290,72),stone,0,255,0));
+  buildAbrajTowers(g);
   [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{g.add(mesh(new THREE.BoxGeometry(11,300,11),light,a*36,260,b*36));g.add(mesh(new THREE.BoxGeometry(6,30,6),gold,a*36,425,b*36))});
   g.add(mesh(new THREE.BoxGeometry(64,98,64),pale,0,449,0));
   const cvs=document.createElement('canvas');cvs.width=cvs.height=512;clockTex=new THREE.CanvasTexture(cvs);clockTex.encoding=THREE.sRGBEncoding;drawClock();setInterval(drawClock,20000);
@@ -833,6 +902,127 @@ function buildClock(c,x,y,z){
   rise(c,g,1150,1400,'back');
 }
 
+const MUALLA=[[[-1823,-72],[-1818,-58],[-1820,-44],[-1809,-42],[-1826,26],[-1847,18],[-1877,122],[-1871,130],[-1833,135],[-1825,67],[-1815,51],[-1759,76],[-1745,77],[-1748,40],[-1727,44],[-1715,0],[-1731,-5],[-1725,-28],[-1708,-23],[-1699,-53],[-1656,-132],[-1618,-181],[-1608,-178],[-1603,-192],[-1764,-260],[-1770,-256],[-1782,-202],[-1787,-204],[-1808,-128],[-1798,-124],[-1800,-99],[-1804,-99],[-1809,-80],[-1819,-82]],[[-1606,-501],[-1588,-586],[-1613,-610],[-1750,-589],[-1748,-568],[-1815,-359],[-1791,-339],[-1711,-306],[-1618,-277],[-1597,-274],[-1556,-285],[-1536,-301],[-1478,-389]]];
+/* Jannat al-Mu'alla: its two walled sections (outline: Overture Maps land use), granite wall with iron grilles, terraced grave plots inside (stylised) */
+function inPoly(x,z,pl){let o=false;for(let i=0,j=pl.length-1;i<pl.length;j=i++){const a=pl[i],b=pl[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])o=!o}return o}
+function buildMualla(c){
+  const dem=c.dem,g=new THREE.Group();c.grp.add(g);
+  const granite=lmMat('#cfccc4',.1),cap=lmMat('#ece9e1',.14),iron=lmMat('#23262c',.02),lamp=lmMat('#ffd98a',1.6),wallW=lmMat('#f3f1ea',.2),sand=lmMat('#bfa57c',.06),floor=lmMat('#c4beb1',.06),stoneW=lmMat('#f7f5ef',.35);
+  const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),V=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
+  const box=new THREE.BoxGeometry(1,1,1).translate(0,.5,0);
+  const lists={base:[],cap:[],pil:[],bar:[],lamp:[],pw:[],sand:[],stone:[],floor:[]};
+  const put=(L,x,y,z,sx,sy,sz,a)=>{Q.setFromAxisAngle(Y,a||0);M.compose(V.set(x,y,z),Q,S.set(sx,sy,sz));L.push(M.clone())};
+  MUALLA.forEach(pl=>{
+    // perimeter: granite base, iron grille, pillars with lamps, capping beam
+    for(let i=0;i<pl.length;i++){const a=pl[i],b=pl[(i+1)%pl.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),ang=-Math.atan2(dz,dx);const n=Math.max(1,Math.round(L/8));
+      for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,tm=(t0+t1)/2,x=a[0]+dx*tm,z=a[1]+dz*tm,y=dem.hy(x,z)-1,sl=L/n;
+        put(lists.base,x,y,z,sl+.2,3.2,1.6,ang);put(lists.cap,x,y+8.6,z,sl+.2,1.2,2.2,ang);
+        const nb=Math.round(sl/1.4);for(let m=0;m<nb;m++){const tt=t0+(t1-t0)*(m+.5)/nb;put(lists.bar,a[0]+dx*tt,y+3.2,a[1]+dz*tt,.35,5.4,.35,ang)}
+        put(lists.bar,x,y+3.4,z,sl,.4,.4,ang);put(lists.bar,x,y+7.8,z,sl,.4,.4,ang);
+        const px=a[0]+dx*t0,pz=a[1]+dz*t0,py=dem.hy(px,pz)-1;put(lists.pil,px,py,pz,2.6,9.8,2.6,ang);if(k%2===0)put(lists.lamp,px,py+9.8,pz,1.4,1.4,1.4,ang)}}
+    // main axis of the section (PCA) for the plot grid
+    let mx=0,mz=0;pl.forEach(p=>{mx+=p[0];mz+=p[1]});mx/=pl.length;mz/=pl.length;let sxx=0,szz=0,sxz=0;pl.forEach(p=>{const u=p[0]-mx,v=p[1]-mz;sxx+=u*u;szz+=v*v;sxz+=u*v});
+    const th=.5*Math.atan2(2*sxz,sxx-szz),ux=Math.cos(th),uz=Math.sin(th),vx=-uz,vz=ux,rot=-th;
+    let r=0;for(const p of pl)r=Math.max(r,Math.hypot(p[0]-mx,p[1]-mz));
+    const inset=(x,z)=>inPoly(x,z,pl)&&[[7,0],[-7,0],[0,7],[0,-7]].every(([a,b])=>inPoly(x+a,z+b,pl));
+    // paved floor (follows the slope)
+    for(let i=-r;i<=r;i+=8)for(let j=-r;j<=r;j+=8){const x=mx+ux*i+vx*j,z=mz+uz*i+vz*j;if(inPoly(x,z,pl))put(lists.floor,x,dem.hy(x,z)-2.6,z,9.6,3.2,9.6,rot)}
+    // terraced plots: low white walls, sandy fill, rows of small white stones
+    const PW=24,PD=14,G=5;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    for(let i=-r;i<=r;i+=PW+G)for(let j=-r;j<=r;j+=PD+G){const x=mx+ux*i+vx*j,z=mz+uz*i+vz*j;
+      const cs=[[1,1],[1,-1],[-1,1],[-1,-1]].map(([a,b])=>[x+ux*a*PW/2+vx*b*PD/2,z+uz*a*PW/2+vz*b*PD/2]);if(!cs.every(p=>inset(p[0],p[1])))continue;
+      const y=Math.max(...cs.map(p=>dem.hy(p[0],p[1])));
+      put(lists.sand,x,y-2,z,PW,2.9,PD,rot);
+      [[0,PD/2,PW+1,0],[0,-PD/2,PW+1,0],[PW/2,0,PD,1],[-PW/2,0,PD,1]].forEach(([a,b,l,t])=>{const wx=x+ux*a+vx*b,wz=z+uz*a+vz*b;put(lists.pw,wx,y-2.5,wz,t?1:l,4.3,t?l:1,rot)});
+      for(let s=0;s<21;s++){if(rnd()<.25)continue;const a=((s%7)-3)*3.1+(rnd()-.5)*.8,b=(Math.floor(s/7)-1)*3.8+(rnd()-.5)*.6,sx=x+ux*a+vx*b,sz=z+uz*a+vz*b;put(lists.stone,sx,y+.8,sz,.9+rnd()*.5,.9+rnd()*.9,.7,rot+rnd()*.4)}}
+  });
+  const inst=(L,mat)=>{if(!L.length)return;const im=new THREE.InstancedMesh(box,mat,L.length);L.forEach((m,i)=>im.setMatrixAt(i,m));g.add(im)};
+  inst(lists.floor,floor);inst(lists.base,granite);inst(lists.cap,cap);inst(lists.pil,granite);inst(lists.bar,iron);inst(lists.lamp,lamp);inst(lists.sand,sand);inst(lists.pw,wallW);inst(lists.stone,stoneW);
+  rise(c,g,1300,1000,'back');
+}
+/* Jabal Al-Rahmah (Arafat): granite hill with boulders, the white stairway, the pillar on the summit and pilgrims (stylised; the open DEM is too coarse for the hill itself) */
+const RAHMA={a:150,b:120,rot:.35,h:68};
+function rahmaH(u,v){const r=Math.hypot(u/RAHMA.a,v/RAHMA.b);if(r>=1)return 0;const t=1-r;
+  const n=Math.sin(u*.09+1.3)*Math.cos(v*.11-.7)+.6*Math.sin(u*.21-v*.17+2.1)+.35*Math.sin(u*.43+v*.39)+.2*Math.cos(u*.8-v*.7);
+  return RAHMA.h*Math.pow(t,1.15)*(t<.12?t/.12*.9+.1:1)+n*4.2*Math.min(1,t*3)*(1-.5*t)}
+const rockVS=`attribute vec3 col;varying vec3 vC;varying vec3 vN;varying vec3 vW;void main(){vC=col;vec4 p=vec4(position,1.);vec3 nn=normal;
+#ifdef USE_INSTANCING
+p=instanceMatrix*p;nn=mat3(instanceMatrix)*nn;
+#endif
+vec4 w=modelMatrix*p;vW=w.xyz;vN=normalize(mat3(modelMatrix)*nn);gl_Position=projectionMatrix*viewMatrix*w;}`;
+const rockFS=`uniform vec3 uFog;uniform float uFogD;uniform float uDay;uniform vec3 uBg;uniform vec3 uCtr;varying vec3 vC;varying vec3 vN;varying vec3 vW;${FOGF}
+void main(){vec3 n=normalize(vN);float l=max(dot(n,normalize(vec3(-.45,.75,.35))),0.);float l2=max(dot(n,normalize(vec3(.5,.3,-.6))),0.);
+ vec3 day=vC*(.42+.7*l+.12*l2);
+ float hh=clamp((vW.y-uCtr.y)/70.,0.,1.);vec3 night=vC*(.2+.34*l)+vC*vec3(1.,.72,.42)*(.5-.35*hh)*(.3+.5*l2+.35*(1.-n.y));
+ vec3 c=mix(night,day,uDay);float d=length(vW-cameraPosition);
+ gl_FragColor=vec4(mix(uBg,mix(c,uFog,fogF(d)*.8),pow(edgeF(vW),.35)),1.);}`;
+function rockMat(ctr){return addM(new THREE.ShaderMaterial({vertexShader:rockVS,fragmentShader:rockFS,uniforms:{uFog:U.uFog,uFogD:U.uFogD,uDay:U.uDay,uBg:U.uBg,uExt:U.uExt,uCtr:{value:ctr}}}))}
+function buildRahma(c,l){
+  const dem=c.dem,C=[l.p[0],l.p[1]];let y0=1e9;for(let a=0;a<6.283;a+=.2)y0=Math.min(y0,dem.hy(C[0]+Math.cos(a)*RAHMA.a*1.5,C[1]+Math.sin(a)*RAHMA.a*1.5));const g=new THREE.Group();g.position.set(C[0],0,C[1]);c.grp.add(g);
+  const cr=Math.cos(RAHMA.rot),sr=Math.sin(RAHMA.rot),toUV=(x,z)=>[x*cr+z*sr,-x*sr+z*cr],HY=(x,z)=>{const [u,v]=toUV(x,z);return Math.max(dem.hy(C[0]+x,C[1]+z)+.2,y0+rahmaH(u,v))};
+  const ctr=new THREE.Vector3(C[0],y0,C[1]);
+  // faceted rock surface
+  const S=4,R=170,pos=[],col=[];let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const tone=()=>{const k=rnd();return k<.33?[.74,.6,.43]:k<.66?[.66,.52,.37]:[.8,.68,.5]};
+  for(let i=-R;i<R;i+=S)for(let j=-R;j<R;j+=S){const q=[[i,j],[i+S,j],[i+S,j+S],[i,j+S]].map(([x,z])=>[x,HY(x,z),z]);
+    const [u,v]=toUV(i,j);if(Math.hypot(u/RAHMA.a,v/RAHMA.b)>1.08)continue;
+    [[0,2,1],[0,3,2]].forEach(tr=>{const t=tone();tr.forEach(k=>{pos.push(q[k][0],q[k][1],q[k][2]);col.push(...t)})})}
+  const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gg.setAttribute('col',new THREE.Float32BufferAttribute(col,3));gg.computeVertexNormals();
+  const rm=rockMat(ctr);g.add(mesh(gg,rm));
+  // boulders
+  const bg=new THREE.IcosahedronGeometry(1,0);const bc=[];for(let k=0;k<bg.attributes.position.count;k++)bc.push(.72,.58,.41);bg.setAttribute('col',new THREE.Float32BufferAttribute(bc,3));
+  const nB=520,bi=new THREE.InstancedMesh(bg,rm,nB),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),SC=new THREE.Vector3();let nb=0;
+  for(let k=0;k<nB*3&&nb<nB;k++){const x=(rnd()-.5)*2*RAHMA.a*1.05,z=(rnd()-.5)*2*RAHMA.a*1.05;const [u,v]=toUV(x,z);const r=Math.hypot(u/RAHMA.a,v/RAHMA.b);if(r>.97||Math.abs(Math.atan2(v,u)-1.85)<.24&&r>.05)continue;
+    const s=2.5+rnd()*5.5*(1-r*.4);E.set(rnd()*3,rnd()*3,rnd()*3);Q.setFromEuler(E);M.compose(V.set(x,HY(x,z)+s*.25,z),Q,SC.set(s*(.8+rnd()*.6),s*(.5+rnd()*.4),s*(.8+rnd()*.6)));bi.setMatrixAt(nb++,M)}
+  bi.count=nb;g.add(bi);
+  // white stairway up the south-east face, with low parapets and landings
+  const white=lmMat('#f2efe7',.3),wall=lmMat('#e9e5dc',.22),N=44,a0=1.75,steps=[];
+  for(let k=0;k<=N;k++){const t=k/N,r=(1-t)*.98,an=a0+.28*t,u=Math.cos(an)*RAHMA.a*r,v=Math.sin(an)*RAHMA.b*r,x=u*cr-v*sr,z=u*sr+v*cr;steps.push([x,z])}
+  for(let k=0;k<N;k++){const [x,z]=steps[k],[x2,z2]=steps[k+1],mx=(x+x2)/2,mz=(z+z2)/2,ln=Math.hypot(x2-x,z2-z),ang=-Math.atan2(z2-z,x2-x);
+    const y1=HY(x,z),y2=HY(x2,z2),yb=Math.min(y1,y2)-2;
+    const st=mesh(new THREE.BoxGeometry(ln+.6,Math.max(y1,y2)-yb+.4,10),white,mx,yb,mz);st.geometry.translate(0,(Math.max(y1,y2)-yb+.4)/2,0);st.rotation.y=ang;g.add(st);
+    [-1,1].forEach(sdd=>{const w=mesh(new THREE.BoxGeometry(ln+.6,1.4,.9),wall,0,0,0);w.geometry.translate(0,.7,sdd*5.4);w.position.set(mx,Math.max(y1,y2)+.3,mz);w.rotation.y=ang;g.add(w)})}
+  // summit: platform and the white pillar
+  const top=HY(0,0);g.add(mesh(new THREE.CylinderGeometry(11,12,2.4,24),white,0,top+.4,0));
+  g.add(mesh(new THREE.BoxGeometry(2.6,10,2.6).translate(0,5,0),lmMat('#f6f4ee',.45),0,top+1.6,0));
+  g.add(mesh(new THREE.BoxGeometry(3.1,1.2,3.1).translate(0,.6,0),lmMat('#d9d1bf',.2),0,top+11.6,0));
+  const gl=glowSprite('rgba(255,236,196,.75)','rgba(255,206,140,.18)',70);gl.position.set(0,top+12,0);g.add(gl);
+  // pilgrims in white: on the stairway, the summit and around the foot of the hill
+  const P=[];for(let k=0;k<1400;k++){const t=rnd(),i=Math.min(N,Math.floor(t*N)),[x,z]=steps[i];P.push([x+(rnd()-.5)*9,z+(rnd()-.5)*9,0])}
+  for(let k=0;k<500;k++){const a=rnd()*6.283,r=rnd()*12;P.push([Math.cos(a)*r,Math.sin(a)*r,0])}
+  for(let k=0;k<1200;k++){const a=rnd()*6.283,r=1.0+rnd()*.12;const u=Math.cos(a)*RAHMA.a*r,v=Math.sin(a)*RAHMA.b*r;P.push([u*cr-v*sr,u*sr+v*cr,0])}
+  for(let k=0;k<900;k++){const x=(rnd()-.5)*2*RAHMA.a,z=(rnd()-.5)*2*RAHMA.a;const [u,v]=toUV(x,z);if(Math.hypot(u/RAHMA.a,v/RAHMA.b)<.9)P.push([x,z,0])}
+  const pp=new Float32Array(P.length*3);P.forEach(([x,z],k)=>{pp[k*3]=x;pp[k*3+1]=HY(x,z)+1.1;pp[k*3+2]=z});
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  const pts=new THREE.Points(pg,addM(new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uPx:U.uPx,uDay:U.uDay},
+    vertexShader:'uniform float uPx;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(uPx*1.9/-mv.z,1.,4.5);}',
+    fragmentShader:'uniform float uDay;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(mix(vec3(1.,.97,.9),vec3(.97,.97,.95),uDay),(1.-d*2.)*.95);}'})));
+  pts.frustumCulled=false;g.add(pts);
+  // paved apron around the foot of the hill
+  const ap=new THREE.Shape();ap.absellipse(0,0,RAHMA.a*1.42,RAHMA.b*1.42,0,Math.PI*2,false,0);const ho=new THREE.Path();ho.absellipse(0,0,RAHMA.a*.97,RAHMA.b*.97,0,Math.PI*2,true,0);ap.holes.push(ho);
+  const apm=mesh(extrudeY(ap,22,y0-21.4),lmMat('#a9a497',.03),0,0,0);apm.rotation.y=-RAHMA.rot;g.add(apm);
+  c.grp.add(beam(C[0],top,C[1],'#f3dfa6',260,40,.18));
+  rise(c,g,600,1600,'back');c.rahma={C,top};
+}
+/* Abraj Al-Bait: the six towers joined to the Clock Tower on one podium (stylised; footprints and heights approximate) */
+function chamferBox(w,d,ch){const s=new THREE.Shape(),a=w/2,b=d/2;s.moveTo(-a+ch,-b);s.lineTo(a-ch,-b);s.lineTo(a,-b+ch);s.lineTo(a,b-ch);s.lineTo(a-ch,b);s.lineTo(-a+ch,b);s.lineTo(-a,b-ch);s.lineTo(-a,-b+ch);s.closePath();return s}
+function abrajTower(h,w,d,dome){const t=new THREE.Group();
+  const body=lmMat('#ad9772',.05,0,null,1),cap=lmMat('#c9b48c',.12),rim=lmMat('#f2c86e',1.15),gold=lmMat('#e3c06c',.6),glass=lmMat('#6f6150',.05,0,null,1);
+  const hb=h-30;t.add(mesh(extrudeY(chamferBox(w,d,9),hb,0),body));
+  [-1,1].forEach(sd=>{t.add(mesh(new THREE.BoxGeometry(6,hb,4),cap,sd*w*.22,hb/2,-d/2-1));t.add(mesh(new THREE.BoxGeometry(6,hb,4),cap,sd*w*.22,hb/2,d/2+1))});
+  t.add(mesh(extrudeY(chamferBox(w+3,d+3,10),2.2,hb),rim));
+  t.add(mesh(extrudeY(chamferBox(w-8,d-8,7),20,hb+2.2),glass));
+  t.add(mesh(extrudeY(chamferBox(w-5,d-5,8),2,hb+22),rim));
+  t.add(mesh(extrudeY(chamferBox(w-14,d-14,6),6,hb+24),cap));
+  if(dome){t.add(mesh(new THREE.CylinderGeometry(7,8,8,16),cap,0,hb+34,0));const dm=mesh(new THREE.SphereGeometry(7,18,10,0,Math.PI*2,0,Math.PI/2),gold,0,hb+38,0);dm.scale.y=1.3;t.add(dm);t.add(mesh(new THREE.ConeGeometry(.9,8,8),gold,0,hb+51,0))}
+  return t}
+function buildAbrajTowers(g){
+  // x east, z south; the complex faces north to the Haram
+  [[-84,-4,268,60,54,1],[84,-4,268,60,54,1],[-140,-74,250,62,52,0],[140,-74,250,62,52,0],[-118,72,236,56,50,0],[118,72,236,56,50,0]].forEach(([x,z,h,w,d,dm])=>{const t=abrajTower(h,w,d,dm);t.position.set(x,0,z);g.add(t)});
+  // podium skirt joining the towers to the clock tower (top of the shared base)
+  g.add(mesh(extrudeY(chamferBox(350,215,24),104,0),lmMat('#9c8866',.04,0,null,.8)));
+  g.add(mesh(extrudeY(chamferBox(354,219,25),2,104),lmMat('#f2c86e',.9)));
+}
 /* Jamarat Bridge in Mina: multi-level decks, stone walls, the three Jamarat walls with their basins (stylised) */
 function buildJamarat(c,ja,jw,ju){
   const dem=c.dem,dx=ju[0]-ja[0],dz=ju[1]-ja[1],len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len;
@@ -927,7 +1117,8 @@ function placeLabels(){if(!city)return;const V=viewBox();
     tmpV.copy(L.pos).project(cam);let x=(tmpV.x+1)/2*W,y=(1-tmpV.y)/2*H;const behind=tmpV.z>1;
     if(L.edge){const inb=!behind&&x>V.l+60&&x<V.r-60&&y>V.top&&y<V.bot;
       if(!inb){const cx=(V.l+V.r)/2,cy=(V.top+V.bot)/2;let dx=x-cx,dy=y-cy;if(behind){dx=-dx;dy=-dy}
-        const s=Math.min(((V.r-V.l)/2-90)/Math.abs(dx||1e-3),((V.bot-V.top)/2)/Math.abs(dy||1e-3));x=cx+dx*s;y=cy+dy*s;
+        if(mobile()&&mode!=='map'){const w=L.w||84,ang=Math.atan2(dy,dx);x=dx>=0?W-w/2-8:w/2+8;y=cy+Math.sin(ang)*((V.bot-V.top)/2-34)}
+        else{const s=Math.min(((V.r-V.l)/2-90)/Math.abs(dx||1e-3),((V.bot-V.top)/2)/Math.abs(dy||1e-3));x=cx+dx*s;y=cy+dy*s}
         L.el.firstElementChild.classList.add('edge');const ar=L.el.querySelector('.ar');if(ar)ar.style.transform='rotate('+Math.atan2(dy,dx)+'rad)'}else L.el.firstElementChild.classList.remove('edge')}
     else if(behind||x<-200||x>W+200||y<-100||y>H+200){L.el.style.display='none';continue}
     L.el.style.display='';
@@ -941,12 +1132,12 @@ function placeLabels(){if(!city)return;const V=viewBox();
     placed.push({x,y:yy,w:L.w,h:L.h});
     L.el.style.transform=`translate(${x}px,${yy+oy}px)`;
   }}
-const LH={clock:640,hira:80,haram:150,nabawi:140,mina:110,jomar:250};
+const LH={clock:640,hira:80,haram:150,nabawi:140,mina:110,jomar:250,rahma:130,namirah:60};
 function lmText(l){const T=LMT[l.k];return T?T[lang]||T.en:[l.n,l.s]}
 function mapLabels(c){
   for(const l of c.lm){const y=l.hy!=null?l.hy:c.dem.hy(l.p[0],l.p[1])+(LH[l.k]||60);
-    const cls=l.k==='haram'||l.k==='nabawi'?' gold holy':l.k==='clock'||l.k==='mina'||l.k==='hira'?' gold':'';
-    addLabel(c,()=>{const [n,s]=lmText(l);return `<div class="lm${cls}"><span class="ic">${svg(l.ic)}</span><span><b>${n}</b><small>${s}</small></span></div>`},'',new THREE.Vector3(l.p[0],y,l.p[1]),{k:l.k})}
+    const cls=l.k==='haram'||l.k==='nabawi'?' gold holy':l.k==='rahma'?' gold holy':l.k==='arafat'?' gold go':l.k==='clock'||l.k==='mina'||l.k==='hira'?' gold':'';
+    const L=addLabel(c,()=>{const [n,s]=lmText(l);return `<div class="lm${cls}"><span class="ic">${svg(l.ic)}</span><span><b>${n}</b><small>${s}</small></span>${l.k==='arafat'?'<svg class="i ar" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>':''}</div>`},'',new THREE.Vector3(l.p[0],y,l.p[1]),{k:l.k,edge:l.k==='arafat'});if(l.k==='arafat'){L.el.onclick=()=>{if(mode==='map'&&!flying)showCity('af')}}}
   c.hotels.forEach(h=>{const hd=HOTELS[c.key].find(x=>x.id===h.k);const nm=()=>hd?L2(hd.name):h.n;
     const L=addLabel(c,()=>`<button class="hp" aria-label="${t('exploreA').replace('{n}',nm())}"><span class="tag"><span class="ic">${svg('hotel')}</span>${nm()}</span><span class="stem"></span></button>`,'',new THREE.Vector3(h.p[0],h.y+170,h.p[1]),{hotel:h.k});
     L.el.onclick=()=>openHotel(h.k)});
@@ -971,15 +1162,15 @@ function renderCards(){const hs=HOTELS[cityKey];
    :`<button class="hc" disabled><div class="ph"><div class="soon">${svg('hotel')}${t('comingSoon')}</div><span class="n">${String(i+1).padStart(2,'0')}</span></div><div class="bd"><h3>${t('hotelN')} ${i+1}</h3><span class="ar">${svg('pin')}${t(cityKey)}</span><div class="row"><span class="stars">${starsHtml(0,1)}</span></div><div class="row"><span class="pkg">${svg('cube')}${t('pkgL')} · ${t('tba')}</span></div></div></button>`).join('');
   cardsEl.querySelectorAll('.hc[data-h]').forEach(b=>{b.onclick=()=>openHotel(b.dataset.h);
     b.onmouseenter=()=>{const h=city&&city.hotels.find(x=>x.k===b.dataset.h);if(h)h.hover=1};b.onmouseleave=()=>{const h=city&&city.hotels.find(x=>x.k===b.dataset.h);if(h)h.hover=0}})}
-function setCityText(){$('exL').textContent=t(cityKey+'X');$('cEy').textContent=t(cityKey+'Ey');$('cH').innerHTML=t(cityKey+'H');$('dT').textContent=t(cityKey+'DT');$('dS').textContent=t(cityKey+'DS');$('toMapL').textContent=t(cityKey==='mk'?'backMk':'backMd');
-  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.city===cityKey))}
+function setCityText(){$('cP').dataset.i=cityKey==='af'?'afP':'cP';$('cP').textContent=t($('cP').dataset.i);$('exL').textContent=t(cityKey+'X');$('cEy').textContent=t(cityKey+'Ey');$('cH').innerHTML=t(cityKey+'H');$('dT').textContent=t(cityKey+'DT');$('dS').textContent=t(cityKey+'DS');$('toMapL').textContent=t(cityKey==='mk'?'backMk':'backMd');
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.city===(cityKey==='af'?'mk':cityKey)));document.body.classList.toggle('isAf',cityKey==='af')}
 let mode='intro';
 async function showCity(key,instant){
   if(flying)return;cityKey=key;setCityText();renderCards();
   let fresh=false;if(!cities[key]){cities[key]=await buildCity(key);mapLabels(cities[key]);fresh=true}
   if(city&&city!==cities[key]){const old=city;await tween(reduce?1:350,k=>cv.style.opacity=1-k);scene.remove(old.grp);old.labels.forEach(l=>l.el.style.display='none')}
-  city=cities[key];scene.add(city.grp);VO=mobile()?.06:.16;VX=0;applyVO();themeCity(city);
-  U.uFocus.value.set(0,0,0,-1);U.uFogD.value=key==='md'?.00011:.00006;const ex=city.data.ext;U.uExt.value.set(ex[0],ex[1],ex[2],ex[3]);
+  city=cities[key];scene.add(city.grp);VO=key==='af'?0:mobile()?.06:.16;VX=0;applyVO();themeCity(city);
+  U.uFocus.value.set(0,0,0,-1);U.uFogD.value=key==='mk'?.00006:.00011;const ex=city.data.ext;U.uExt.value.set(ex[0],ex[1],ex[2],ex[3]);
   U.uHira.value.w=key==='mk'?1:0;
   const v=cityView(city);
   if(instant){cam.position.copy(v.p);ctl.target.copy(v.t);cam.lookAt(v.t);cv.style.opacity=1}
@@ -1066,7 +1257,7 @@ async function closeHotel(){
   city.labels.forEach(L=>{if(L.group==='hotel'){L.vis=false;L.el.classList.add('hide')}});
   const h=city.hotels[0];
   const v=cityView(city);
-  const vo1=VO,vx1=VX;onFly=e=>{VO=vo1+((mobile()?.06:.16)-vo1)*e;VX=vx1*(1-e);applyVO();U.uFocus.value.w=650*(1-e);U.uRoadK.value=.25+.75*e;U.uFogD.value=.00022-e*(.00022-(cityKey==='md'?.00011:.00006));if(H3&&H3.model)H3.model.scale.y=Math.max(.001,1-e*2)};
+  const vo1=VO,vx1=VX;onFly=e=>{VO=vo1+((mobile()?.06:.16)-vo1)*e;VX=vx1*(1-e);applyVO();U.uFocus.value.w=650*(1-e);U.uRoadK.value=.25+.75*e;U.uFogD.value=.00022-e*(.00022-(cityKey==='mk'?.00006:.00011));if(H3&&H3.model)H3.model.scale.y=Math.max(.001,1-e*2)};
   ctl.minDistance=600;ctl.maxDistance=14000;
   await fly(v,reduce?1:3400,1400);
   if(H3){city.grp.remove(H3.grp);if(H3.model)H3.grp.remove(H3.model);city.pois.forEach(p=>{if(p.route)p.route.material.uniforms.uDraw.value=0})}
@@ -1123,8 +1314,8 @@ const S={
  corr2:{n:'Corridor',a:'الممر',f:'r',l:[['corr1',-156,-14,null,null,5.5],['double1',-100,-22,'enter'],['triple',137,-22,'enter']]},
  double1:{n:'Double Room',a:'الغرفة الثنائية',f:'r',l:[['corr2',3,-20],['bath',-36,-22]]},
  bath:{n:'Double Room Bathroom',a:'دورة مياه الغرفة الثنائية',f:'r',l:[['double1',-128,-22]]},
- triple:{n:'Triple Room',a:'الغرفة الثلاثية',f:'r',l:[['corr2',-176,-18],['shower2',-150,-22]]},
- shower2:{n:'Triple Room Bathroom',a:'دورة مياه الغرفة الثلاثية',f:'r',l:[['triple',118,-22]]}
+ triple:{n:'Quad Room',a:'الغرفة الرباعية',f:'r',l:[['corr2',-176,-18],['shower2',-150,-22]]},
+ shower2:{n:'Quad Room Bathroom',a:'دورة مياه الغرفة الرباعية',f:'r',l:[['triple',118,-22]]}
 };
 const pn=id=>lang==='ar'?S[id].a:S[id].n;
 const ORDER=['lobby','stairs','cafe1','cafe2','cafe3','corr1','corr2','double1','bath','triple','shower2'];
@@ -1207,6 +1398,7 @@ async function openTour(id){if(!(id in S))return;if(!tren)tinit();const L=$('tlo
   const T=await loadP(id);L.classList.remove('on');setPano(cur,id,T);yaw=0;pitch=0;setFov(75);aim();here=null;setHere(id);host.focus({preventScroll:true});
   $('thint').style.opacity=1;setTimeout(()=>$('thint').style.opacity=0,3800)}
 function closeTour(){stopAuto();TV.classList.remove('on');tourOn=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+$('afBack').onclick=()=>{if(!flying)showCity('mk')};
 $('startTour').onclick=()=>{if(startId==='quad'){quadModal(true);return}openTour(startId)};$('tBack').onclick=closeTour;
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)quadModal(false);else if(tourOn)closeTour();else if(mode==='hotel')closeHotel()}});
 
