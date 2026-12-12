@@ -492,6 +492,7 @@ const LMT={
  ghamama:{en:['Al-Ghamamah Mosque','Historic mosque'],ar:['مسجد الغمامة','مسجد تاريخي']},
  rahma:{en:['Jabal Al-Rahmah','Mount of Mercy · Arafat'],ar:['جبل الرحمة','عرفات']},
  namirah:{en:['Namirah Mosque','Arafat'],ar:['مسجد نمرة','عرفات']},
+ muzd:{en:['Muzdalifah · Al-Mash\'ar Al-Haram','Model · really ~10 km from Al-Haram'],ar:['مزدلفة · المشعر الحرام','مجسّم تمثيلي · يبعد فعليًا نحو 10 كم عن الحرم']},
  rahmaMk:{en:['Jabal Al-Rahmah · Arafat','Model · really 18 km from Al-Haram'],ar:['جبل الرحمة · عرفات','مجسّم تمثيلي · يبعد 18 كم عن الحرم']},
  cave:{en:['Cave of Hira','Where the revelation began'],ar:['غار حراء','مهبط الوحي']}
 };
@@ -669,13 +670,14 @@ async function buildCity(key,prog){
   const o=data.origin;const G=(lat,lon)=>geoXZ(o,lat,lon);
   const grp=new THREE.Group();const dem=makeDem(data.dem);
   if(key==='mk'){const K0=G(21.422487,39.826206),lv=dem.at(K0[0],K0[1]),d=data.dem;
-    for(let j=0;j<d.nz;j++)for(let i=0;i<d.nx;i++){const x=d.x0+i*d.step,z=d.z0+j*d.step,ex=(x-K0[0]-(x<K0[0]?-90:30))/(x<K0[0]?360:230),ez=(z-K0[1]-(z<K0[1]?-20:10))/(z<K0[1]?350:290),r=Math.hypot(ex,ez);
+    for(let j=0;j<d.nz;j++)for(let i=0;i<d.nx;i++){const x=d.x0+i*d.step,z=d.z0+j*d.step,ex=(x-K0[0]-(x<K0[0]?-90:30)*LS)/((x<K0[0]?360:230)*LS),ez=(z-K0[1]-(z<K0[1]?-20:10)*LS)/((z<K0[1]?350:290)*LS),r=Math.hypot(ex,ez);
       if(r<1.25){let m=Math.max(0,(r-.95)/.3);m=m*m*(3-2*m);const k=j*d.nx+i;dem.f[k]=lv+(dem.f[k]-lv)*m}}
-    const lr=dem.at(RPOS[0],RPOS[1]),MJ=[3150,-150],lj=dem.at(2932,1146);
+    const lr=dem.at(RPOS[0],RPOS[1]),lm=dem.at(MZP[0],MZP[1]),MJ=[3150,-150],lj=dem.at(2932,1146);
     const HN=(data.lm.find(l=>l.k==='hira')||{}).p,NH=HILLS.nour;let ln=1e9;if(HN)for(let a=0;a<6.283;a+=.1){const [u,v]=onEll(NH,a,1.15);ln=Math.min(ln,dem.at(HN[0]+u,HN[1]+v))}
     for(let j=0;j<d.nz;j++)for(let i=0;i<d.nx;i++){const x=d.x0+i*d.step,z=d.z0+j*d.step,k=j*d.nx+i;
       if(HN){const rn=hillR(NH,x-HN[0],z-HN[1]);if(rn<1.5){let m=Math.max(0,(rn-1.02)/.48);m=m*m*(3-2*m);dem.f[k]=ln+(dem.f[k]-ln)*m}}
       const r=hillR(HILLS.rahma,x-RPOS[0],z-RPOS[1]);if(r<2.2){let m=Math.max(0,(r-1.5)/.7);m=m*m*(3-2*m);dem.f[k]=lr+(dem.f[k]-lr)*m}
+      {const dm=Math.hypot(x-MZP[0],z-MZP[1]);if(dm<330){let m=Math.max(0,(dm-200)/130);m=m*m*(3-2*m);dem.f[k]=lm+(dem.f[k]-lm)*m}}
       const dj=Math.hypot(x-MJ[0],z-MJ[1]);if(dj<1700&&dem.f[k]>lj){let w=1-Math.max(0,(dj-900)/800);w=w*w*(3-2*w);dem.f[k]=lj+(dem.f[k]-lj)*(1-.42*w)}}}
   // terrain
   const {nx,nz,x0,z0,step}=data.dem;
@@ -695,10 +697,10 @@ async function buildCity(key,prog){
   const JO=key==='mk'?G(21.42216,39.81853):null;
   const CLK=key==='mk'?(data.lm.find(l=>l.k==='clock')||{}).p:null;
   const HP=key==='mk'?(data.lm.find(l=>l.k==='hira')||{}).p:null;
-  const clear=(cx,cz,h)=>{if(!K)return false;if(hillR(HILLS.rahma,cx-RPOS[0],cz-RPOS[1])<1.45)return true;if(HP&&hillR(HILLS.nour,cx-HP[0],cz-HP[1])<1.12)return true;const rx=cx-K[0],rz=cz-K[1];if(rx>-330&&rx<182&&rz>-262&&rz<238)return true;
+  const clear=(cx,cz,h)=>{if(!K)return false;if(hillR(HILLS.rahma,cx-RPOS[0],cz-RPOS[1])<1.45)return true;if(Math.hypot(cx-MZP[0],cz-MZP[1])<200)return true;if(HP&&hillR(HILLS.nour,cx-HP[0],cz-HP[1])<1.12)return true;const rx=cx-K[0],rz=cz-K[1];if(rx>-330*LS&&rx<182*LS&&rz>-262*LS&&rz<238*LS)return true;
     if(key==='mk'&&MUALLA.some(pl=>inPoly(cx,cz,pl)))return true;
-    if(CLK&&h>=35&&Math.abs(cx-CLK[0])<160&&cz-CLK[1]>-140&&cz-CLK[1]<110)return true;
-    const dx=cx-jw[0],dz=cz-jw[1],s=dx*jux+dz*juz,p=-dx*juz+dz*jux;return s>JAM.s0-15&&s<JAM.s1+15&&Math.abs(p)<50};
+    if(CLK){const qx=K[0]+(CLK[0]-K[0])*LS,qz=K[1]+(CLK[1]-K[1])*LS;if(h>=20&&Math.abs(cx-qx)<160*LS&&cz-qz>-140*LS&&cz-qz<110*LS)return true}
+    const dx=cx-jw[0],dz=cz-jw[1],s=dx*jux+dz*juz,p=-dx*juz+dz*jux;return s>JAM.s0-15&&s<JAM.s1+15&&Math.abs(p)<76};
   // buildings
   const A=b64(data.b,Int16Array);const spec={};data.spec.forEach(s=>spec[s.i]=s.k);
   const pos=[],att=[];const L=new THREE.Vector2(-.6,.8).normalize();
@@ -738,13 +740,12 @@ async function buildCity(key,prog){
   // landmarks
   const lmk={};data.lm.forEach(l=>lmk[l.k]=l);
   if(key==='mk'){
-    buildHaram(c,K);
-    if(lmk.clock)buildClock(c,lmk.clock.p[0],lmk.clock.p[2]*EX,lmk.clock.p[1]);
+    enlarge(c,()=>{buildHaram(c,K);if(lmk.clock)buildClock(c,lmk.clock.p[0],lmk.clock.p[2]*EX,lmk.clock.p[1])},K[0],dem.hy(K[0],K[1])-1,K[1],LS,LSY);
     buildJamarat(c,ja,jw,ju);
     if(lmk.hira)buildHira(c,lmk.hira);
-    buildMualla(c);{const rh=buildRahma(c,RPOS);c.lm.push({k:'rahmaMk',ic:'mountain',p:[RPOS[0],RPOS[1],0],hy:rh.top+95})}{const m=c.lm.find(l=>l.k==='mualla');if(m){m.p=[-1772,-55,0];m.hy=null}}
+    buildMualla(c);buildMuzdalifah(c,MZP);c.lm.push({k:'muzd',ic:'mosque',p:[MZP[0],MZP[1],0],hy:dem.hy(MZP[0],MZP[1])+120});{const rh=buildRahma(c,RPOS);c.lm.push({k:'rahmaMk',ic:'mountain',p:[RPOS[0],RPOS[1],0],hy:rh.top+95})}{const m=c.lm.find(l=>l.k==='mualla');if(m){m.p=[-1772,-55,0];m.hy=null}}
     c.lm.push({k:'jomar',ic:'tower',p:[JO[0],JO[1],0],hy:dem.hy(JO[0],JO[1])+250});
-    const m=c.lm.find(l=>l.k==='mina');if(m){m.ic='bridge';m.p=[jw[0],jw[1],0];m.hy=dem.hy(jw[0],jw[1])+110}
+    const m=c.lm.find(l=>l.k==='mina');if(m){m.ic='bridge';m.p=[jw[0],jw[1],0];m.hy=dem.hy(jw[0],jw[1])+150}
   }
   if(key==='md'&&lmk.nabawi){const n=lmk.nabawi;grp.add(beam(n.p[0],dem.hy(n.p[0],n.p[1]),n.p[1],'#f3dfa6',200,70,.2));buildNabawi(c)}
   // hotel beams
@@ -785,6 +786,8 @@ function extrudeY(shape,depth,y0){const g=new THREE.ExtrudeGeometry(shape,{depth
 function rrect(x0,z0,x1,z1,r){const s=new THREE.Shape();const a=x0,b=-z1,c=x1,d=-z0;// shape coords: (x,-z)
   s.moveTo(a+r,b);s.lineTo(c-r,b);s.quadraticCurveTo(c,b,c,b+r);s.lineTo(c,d-r);s.quadraticCurveTo(c,d,c-r,d);s.lineTo(a+r,d);s.quadraticCurveTo(a,d,a,d-r);s.lineTo(a,b+r);s.quadraticCurveTo(a,b,a+r,b);return s}
 const circPath=(r,x=0,z=0)=>{const p=new THREE.Path();p.absarc(x,-z,r,0,Math.PI*2,true);return p};
+function enlarge(c,fn,px,py,pz,s,sy){const n0=c.grp.children.length;fn();const add=c.grp.children.slice(n0),G=new THREE.Group();G.position.set(px,py,pz);G.scale.set(s,sy,s);
+  add.forEach(o=>{c.grp.remove(o);o.position.x-=px;o.position.y-=py;o.position.z-=pz;G.add(o)});c.grp.add(G);return G}
 function rise(c,o,at,dur,kind){o.scale.y=.001;c.rise.push({o,at,dur,kind});return o}
 
 /* Al-Masjid Al-Haram: the open-data footprint stops short of the Kaaba, so the core is built here (stylised, positions approximate) */
@@ -915,6 +918,7 @@ function buildClock(c,x,y,z){
 }
 
 const MUALLA=[[[-1823,-72],[-1818,-58],[-1820,-44],[-1809,-42],[-1826,26],[-1847,18],[-1877,122],[-1871,130],[-1833,135],[-1825,67],[-1815,51],[-1759,76],[-1745,77],[-1748,40],[-1727,44],[-1715,0],[-1731,-5],[-1725,-28],[-1708,-23],[-1699,-53],[-1656,-132],[-1618,-181],[-1608,-178],[-1603,-192],[-1764,-260],[-1770,-256],[-1782,-202],[-1787,-204],[-1808,-128],[-1798,-124],[-1800,-99],[-1804,-99],[-1809,-80],[-1819,-82]],[[-1606,-501],[-1588,-586],[-1613,-610],[-1750,-589],[-1748,-568],[-1815,-359],[-1791,-339],[-1711,-306],[-1618,-277],[-1597,-274],[-1556,-285],[-1536,-301],[-1478,-389]]];
+MUALLA.forEach(pl=>{let mx=0,mz=0;pl.forEach(p=>{mx+=p[0];mz+=p[1]});mx/=pl.length;mz/=pl.length;pl.forEach(p=>{p[0]=mx+(p[0]-mx)*1.25;p[1]=mz+(p[1]-mz)*1.25})});/* drawn 25% larger than the real outline so it reads on the map */
 /* Jannat al-Mu'alla: its two walled sections (outline: Overture Maps land use), granite wall with iron grilles, terraced grave plots inside (stylised) */
 function inPoly(x,z,pl){let o=false;for(let i=0,j=pl.length-1;i<pl.length;j=i++){const a=pl[i],b=pl[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])o=!o}return o}
 function buildMualla(c){
@@ -928,10 +932,10 @@ function buildMualla(c){
     // perimeter: granite base, iron grille, pillars with lamps, capping beam
     for(let i=0;i<pl.length;i++){const a=pl[i],b=pl[(i+1)%pl.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),ang=-Math.atan2(dz,dx);const n=Math.max(1,Math.round(L/8));
       for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,tm=(t0+t1)/2,x=a[0]+dx*tm,z=a[1]+dz*tm,y=dem.hy(x,z)-1,sl=L/n;
-        put(lists.base,x,y,z,sl+.2,3.2,1.6,ang);put(lists.cap,x,y+8.6,z,sl+.2,1.2,2.2,ang);
-        const nb=Math.round(sl/1.4);for(let m=0;m<nb;m++){const tt=t0+(t1-t0)*(m+.5)/nb;put(lists.bar,a[0]+dx*tt,y+3.2,a[1]+dz*tt,.35,5.4,.35,ang)}
-        put(lists.bar,x,y+3.4,z,sl,.4,.4,ang);put(lists.bar,x,y+7.8,z,sl,.4,.4,ang);
-        const px=a[0]+dx*t0,pz=a[1]+dz*t0,py=dem.hy(px,pz)-1;put(lists.pil,px,py,pz,2.6,9.8,2.6,ang);if(k%2===0)put(lists.lamp,px,py+9.8,pz,1.4,1.4,1.4,ang)}}
+        put(lists.base,x,y,z,sl+.2,4.2,2.2,ang);put(lists.cap,x,y+11.4,z,sl+.2,1.6,2.9,ang);
+        const nb=Math.round(sl/1.4);for(let m=0;m<nb;m++){const tt=t0+(t1-t0)*(m+.5)/nb;put(lists.bar,a[0]+dx*tt,y+4.2,a[1]+dz*tt,.45,7.2,.45,ang)}
+        put(lists.bar,x,y+4.5,z,sl,.5,.5,ang);put(lists.bar,x,y+10.4,z,sl,.5,.5,ang);
+        const px=a[0]+dx*t0,pz=a[1]+dz*t0,py=dem.hy(px,pz)-1;put(lists.pil,px,py,pz,3.3,13,3.3,ang);if(k%2===0)put(lists.lamp,px,py+13,pz,2,2,2,ang)}}
     // main axis of the section (PCA) for the plot grid
     let mx=0,mz=0;pl.forEach(p=>{mx+=p[0];mz+=p[1]});mx/=pl.length;mz/=pl.length;let sxx=0,szz=0,sxz=0;pl.forEach(p=>{const u=p[0]-mx,v=p[1]-mz;sxx+=u*u;szz+=v*v;sxz+=u*v});
     const th=.5*Math.atan2(2*sxz,sxx-szz),ux=Math.cos(th),uz=Math.sin(th),vx=-uz,vz=ux,rot=-th;
@@ -940,25 +944,26 @@ function buildMualla(c){
     // paved floor (follows the slope)
     for(let i=-r;i<=r;i+=8)for(let j=-r;j<=r;j+=8){const x=mx+ux*i+vx*j,z=mz+uz*i+vz*j;if(inPoly(x,z,pl))put(lists.floor,x,dem.hy(x,z)-2.6,z,9.6,3.2,9.6,rot)}
     // terraced plots: low white walls, sandy fill, rows of small white stones
-    const PW=24,PD=14,G=5;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    const PW=30,PD=18,G=6;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
     for(let i=-r;i<=r;i+=PW+G)for(let j=-r;j<=r;j+=PD+G){const x=mx+ux*i+vx*j,z=mz+uz*i+vz*j;
       const cs=[[1,1],[1,-1],[-1,1],[-1,-1]].map(([a,b])=>[x+ux*a*PW/2+vx*b*PD/2,z+uz*a*PW/2+vz*b*PD/2]);if(!cs.every(p=>inset(p[0],p[1])))continue;
       const y=Math.max(...cs.map(p=>dem.hy(p[0],p[1])));
       put(lists.sand,x,y-2,z,PW,2.9,PD,rot);
-      [[0,PD/2,PW+1,0],[0,-PD/2,PW+1,0],[PW/2,0,PD,1],[-PW/2,0,PD,1]].forEach(([a,b,l,t])=>{const wx=x+ux*a+vx*b,wz=z+uz*a+vz*b;put(lists.pw,wx,y-2.5,wz,t?1:l,4.3,t?l:1,rot)});
-      for(let s=0;s<21;s++){if(rnd()<.25)continue;const a=((s%7)-3)*3.1+(rnd()-.5)*.8,b=(Math.floor(s/7)-1)*3.8+(rnd()-.5)*.6,sx=x+ux*a+vx*b,sz=z+uz*a+vz*b;put(lists.stone,sx,y+.8,sz,.9+rnd()*.5,.9+rnd()*.9,.7,rot+rnd()*.4)}}
+      [[0,PD/2,PW+1,0],[0,-PD/2,PW+1,0],[PW/2,0,PD,1],[-PW/2,0,PD,1]].forEach(([a,b,l,t])=>{const wx=x+ux*a+vx*b,wz=z+uz*a+vz*b;put(lists.pw,wx,y-2.5,wz,t?1.3:l,5.3,t?l:1.3,rot)});
+      for(let s=0;s<21;s++){if(rnd()<.25)continue;const a=((s%7)-3)*3.9+(rnd()-.5)*.8,b=(Math.floor(s/7)-1)*4.8+(rnd()-.5)*.6,sx=x+ux*a+vx*b,sz=z+uz*a+vz*b;put(lists.stone,sx,y+.8,sz,1.3+rnd()*.6,1.3+rnd()*1.2,1,rot+rnd()*.4)}}
   });
   const inst=(L,mat)=>{if(!L.length)return;const im=new THREE.InstancedMesh(box,mat,L.length);L.forEach((m,i)=>im.setMatrixAt(i,m));g.add(im)};
   inst(lists.floor,floor);inst(lists.base,granite);inst(lists.cap,cap);inst(lists.pil,granite);inst(lists.bar,iron);inst(lists.lamp,lamp);inst(lists.sand,sand);inst(lists.pw,wallW);inst(lists.stone,stoneW);
   rise(c,g,1300,1000,'back');
 }
-const RPOS=[3250,2400];/* Jabal Al-Rahmah stands in for itself here: a model in the empty south-east corner, towards Arafat (really 18 km from Al-Haram) */
+const RPOS=[3330,2470],MZP=[2960,2180];/* landmark enlargement: the hand-built sites are drawn larger than life so their details read on the city map */
+const LS=1.35,LSY=1.2;/* Jabal Al-Rahmah stands in for itself here: a model in the empty south-east corner, towards Arafat (really 18 km from Al-Haram) */
 /* Mina camps (outlines: Overture Maps land use): one tent per 10 m, lanes kept clear */
-const MINA_T='UA6lBQ0ATA64BQ0ASQ7CBQ0ARw7MBQ0AWg6nBQ0AVQ66BQ0AUw7EBQ0AUQ7OBQ0AZA6pBQ0AXw69BQ0AXQ7GBQ0AWw7QBQ0AbQ6rBQ0AaQ6/BQ0AZw7JBQ0AZA7SBQ0Adw6uBQ0Acw7BBQ0AcA7LBQ0Abg7VBQ0AfA7DBQ0Aeg7NBQ0AeA7XBQ0AQA4+BhIAPA5IBhIASQ5BBhIARg5LBhIAUw5EBhIATw5OBhIAXA5IBhIAWQ5RBhIAZg5LBhIAYg5UBhIAbw5OBhIAbA5XBhIAeQ5RBhIAdQ5aBhIAgg5UBhIAfw5eBhIAiw5XBhIAiA5hBhIAyA7gBQ4Avg7eBQ4AtQ7bBQ4Aqw7ZBQ4AoQ7WBQ4AnA6DCB4AlA5+CB4AqA6WCB4Alw6MCB4Ajg6HCB4Akg6UCB4AiQ6PCB4AjQ6dCB4AhA6YCB4AiA6mCB4Afw6hCB4Agw6uCB4Aeg6pCB4Afg63CB4AoQ7fCCUAqA7lCCUAjw7FCCUAnw7RCCUApw7XCCUArw7dCCUAlQ69CCUApQ7JCCUArQ7PCCUAtQ7VCCUAmw61CCUAqw7BCCUAsw7HCCUAuw7NCCUAoQ6tCCUAsQ65CCUAuQ6/CCUAwQ7GCCUApw6lCCUAtw6xCCUAvw64CCUAxw6+CCUArQ6dCCUAzQ62CCUA3A7KCCoA1A7DCCoA1Q7RCCoAzg7LCCoAzg7ZCCoAxw7SCCoAyA7gCCoAwA7aCCoAwQ7oCCoAug7hCCoAsw7pCCoArA7wCCoAiA4BCSMAeg4DCSMAgA77CCMAcg79CCMAeA71CCMAXg4ICSMAag74CCMAbw7vCCMAVg4CCSMAYg7yCCMAZw7qCCMATg78CCMAWQ7sCCMAXw7kCCMARQ6GByYAPw6OByYAQA6cByYAOQ6WByYAOg6kByYAMg6dByYARA64ByYANA6rByYALA6lByYA+w0WByAA9Q0eByAAAw4bByAA/g0jByAADA4gByAAFA4lByAAHQ4rByAAJQ4wByAALg41ByAANg46ByAAPw5AByAARw5FByAAUA5KByAASw5TByAAWA5PByAAUw5YByAAYQ5UByAAXA5dByAAkw7lByUAlw7PByUAnQ7HByUAjw7JByUAlQ7BByUAhw7DByUAjQ67ByUAfw69ByUAhQ61ByUAdw63ByUAfQ6vByUAbw6xByUAdQ6pByUAZw6rByUAbg6jByUAYA6lByUAZg6dByUA1g6uBycA3A6mBycAzg6oBycA1A6gBycAxg6hBycAzA6ZBycAvg6bBycAxA6TBycAtg6VBycAvQ6NBycArw6PBycAtQ6HBycApw6IBycArQ6ABycAnw6CBycApQ56BycAlw58BycAnQ50BycAjw52BycAlg5uBycAiA5vBycAjg5nBycAgA5pBycAhg5hBycAeA5jBycAfg5bBycAxg4eBysAwA4lBysAsg40BysAqw47BysAzg4lBysAxw4sBysAuQ47BysAsg5CBysAqw5JBysA1Q4sBysAzg4zBysAwA5CBysAuQ5JBysAsw5QBysA1Q46BysAyA5JBysAwQ5QBysAug5XBysAzw5PBysAyA5XBysAwQ5eBysAug5lBysA1g5WBysAzw5eBysAyA5lBysAwQ5sBysA1g5kBysA0A5sBysAyQ5zBysApA4rByoAow4dByoAqw4kByoAqg4VByoAsQ4cByoAsQ4OByoAuA4VByoAqQ75BioAuA4HByoAvw4NByoAsA7yBioAvg7/BioAxg4GByoAtg7qBioAxQ74BioAzA7/BioAzA7wBioA0w73BioA0g7pBioA2g7wBioA2Q7iBioAMg6kBjcAQA6nBjcAOA6sBjcATg6pBjcARg6vBjcAPQ61BjcAVA6xBjcASw63BjcAQw69BjcAWQ66BjcAUQ6/BjcASQ7FBjcAbw62BjcAXw7CBjcAVw7IBjcATg7NBjcAfQ65BjcAdQ6/BjcAZQ7KBjcAXA7QBjcAVA7VBjcAiw67BjcAgw7BBjcAew7HBjcAag7SBjcAYg7YBjcAWg7eBjcAiQ7JBjcAgA7PBjcAcA7aBjcAaA7gBjcAYA7mBjcAhg7XBjcAdg7jBjcAbQ7oBjcAZQ7uBjcAew7rBjcAcw7xBjcAaw72BjcAgQ7zBjcAeQ75BjcAcQ7/BjcAhw77BjcAfw4BBzcAdg4HBzcAhA4JBzcAfA4PBzcAGQ6tBh0AHA67Bh0AGA7EBh0AEw7MBh0ACQ7eBh0ABA7nBh0A/w3vBh0A+g34Bh0AJQ7ABh0AIA7IBh0AGw7RBh0AEg7jBh0ADQ7rBh0ACA70Bh0AAw79Bh0AKQ7NBh0AJA7WBh0AGw7oBh0AFg7wBh0AEQ75Bh0ADA4CBx0AMg7SBh0ALQ7bBh0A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KA5yByUAMA54ByUAJg40CCQAIA49CCQAGA43CCQAGg5FCCQAEg4/CCQAFA5NCCQADA5HCCQADw5VCCQABw5PCCQACQ5dCCQAAQ5XCCQAAw5lCCQA+w1fCCQA/Q1tCCQA9Q1oCCQA9w11CCQA7w1wCCQAcw2DCCMAgw2PCCMAjA2UCCMAlA2aCCMAeQ17CCMAiQ2GCCMAkQ2MCCMAmg2SCCMAfw1zCCMAjw1+CCMAlw2ECCMAnw2KCCMAhA1rCCMAlQ12CCMAnQ18CCMApQ2CCCMAig1iCCMAmg1uCCMAow10CCMAqw15CCMAkA1aCCMAoA1mCCMAqA1rCCMAsQ1xCCMAlg1SCCMApg1eCCMArg1jCCMAtg1pCCMALA1DCCMANA1JCCMAPA1OCCMARQ1UCCMAVQ1gCCMAXQ1lCCMAZQ1rCCMAbQ1xCCMAOg1ACCMAQg1GCCMASg1MCCMAWw1XCCMAYw1dCCMAaw1jCCMAcw1pCCMAYA1PCCMAaQ1VCCMAcQ1bCCMAeQ1gCCMAZg1HCCMAbg1NCCMAdw1TCCMAfw1YCCMAbA0/CCMAdA1FCCMAfA1KCCMAhA1QCCMAgg1CCCMAig1ICCMATg0wCCEAVA0nCCEARg0qCCEATA0iCCEAPg0lCCEAQw0cCCEAJQ04CCEAMA0oCCEANQ0fCCEAOw0XCCEAHQ0zCCEAKA0iCCEALQ0aCCEAMw0RCCEAFA0tCCEAHw0dCCEAJQ0UCCEAKg0MCCEADA0oCCEABA0iCCEADw0SCCEA+wwdCCEABg0MCCEAqQz/BkEArQwIB0EApAwMB0EAsgwRB0EAqQwVB0EAtgwaB0EArQweB0EAzAwaB0EAugwjB0EAsQwnB0EAqAwrB0EA0AwjB0EAvgwsB0EAtQwwB0EArAw0B0EA3gwoB0EA1QwtB0EAwww1B0EAuQw5B0EAsAw9B0EA4gwxB0EA2Qw2B0EAxww+B0EAvgxCB0EAtQxGB0EA7ww2B0EA5gw6B0EA3Qw/B0EAywxHB0EAwgxLB0EAuQxQB0EAsAxUB0EA8ww/B0EA6gxDB0EA4QxIB0EAzwxQB0EAxgxUB0EAvQxZB0EAtAxdB0EA+AxIB0EA7wxNB0EA5gxRB0EA0wxZB0EAygxdB0EAwQxiB0EAuAxmB0EA8wxWB0EA6gxaB0EA2AxiB0EAzwxnB0EAxQxrB0EAvAxvB0EA3AxrB0EA0wxwB0EAygx0B0EAwQx4B0EA4Ax0B0EA1wx5B0EAzgx9B0EAxQyBB0EA2wyCB0EA0gyGB0EAyQyKB0EA1gyPB0EAzQyTB0EAFw0KCCgAHQ0CCCgADw0DCCgAFg38BygACA39BygADg31BygA7QwNCCgA+gz+BygAAA32BygABg3vBygA5QwHCCgA8gz4BygA+AzwBygA/wzoBygA3QwBCCgA6gzxBygA8QzqBygA1gz6BygA4gzrBygA6QzjBygAzgz0BygA2wzlBygA4QzdBygAxgzuBygA0wzeBygA2QzWBygA4AzPBygAvwznBygAywzYBygA0gzQBygA2AzIBygAtwzhBygAxAzRBygAygzKBygA0AzCBygAdQ1DBRsAbA0/BRsAYw06BRsAWg02BRsASA0tBRsAPw0oBRsANg0kBRsAcA1MBRsAZw1IBRsAXg1DBRsAVQ0/BRsARA02BRsAOw0xBRsAMg0tBRsAKQ0oBRsAFw0fBRsADg0aBRsAbA1VBRsAYw1RBRsAWg1MBRsAUQ1IBRsAPw0/BRsANg06BRsALQ01BRsAJA0xBRsAEg0oBRsACQ0jBRsAZw1eBRsAXg1aBRsAVQ1VBRsATA1QBRsAOg1HBRsAMg1DBRsAKQ0+BRsAIA06BRsADg0xBRsABQ0sBRsAYg1nBRsAWg1iBRsAUQ1eBRsASA1ZBRsANg1QBRsALQ1MBRsAJA1HBRsAGw1DBRsAvA0dBhIAyQ0XBhIAxg0gBhIA0g0aBhIAzw0jBhIA3A0dBhIA2Q0nBhIA5Q0gBhIA4g0qBhIA7w0jBhIA7A0tBhIA+A0mBhIA9Q0wBhIAAg4pBhIA/w0zBhIACw4sBhIACA42BhIAFQ4vBhIAEg45BhIAHg4yBhIAGw48BhIAKA42BhIAJQ4/BhIAMQ45BhIALg5CBhIA6Q2YBRQA5g2iBRQA4g2rBRQA8g2cBRQA7w2lBRQA6w2vBRQA/A2fBRQA+A2pBRQA9Q2yBRQABQ6jBRQAAg6sBRQA/g22BRQADw6mBRQACw6wBRQACA65BRQAHw6XBRQAGA6qBRQAFA6zBRQAEQ69BRQAKA6bBRQAIQ6tBRQAHg63BRQAGg7ABRQAMg6eBRQAKw6xBRQAJw66BRQAJA7EBRQAOw6iBRQANA60BRQAMQ6+BRQALQ7HBRQAhQ1JBRwAfA1bBRwAdw1kBRwAjg1OBRwAhQ1fBRwAgA1oBRwAlw1SBRwAjg1kBRwAiQ1tBRwApQ1OBRwAoA1XBRwAlg1pBRwAkg1yBRwArQ1TBRwAqQ1cBRwAnw1tBRwAmw12BRwAlg1/BRwAsQ1gBRwAqA1yBRwAow17BRwAnw2EBRwAug1lBRwAsQ13BRwArA2ABRwAqA2IBRwAug18BRwAtQ2EBRwAsA2NBRwAvg2JBRwAuQ2SBRwAxw2OBRwAwg2XBRwA1A2KBRwA0A2SBRwAyw2bBRwASwwrBDIAPAw4BDIANAw+BDIALQxEBDIAJQxLBDIAUgwzBDIAQgw/BDIAOwxGBDIAMwxMBDIAKwxSBDIAaAwuBDIAYAw0BDIAWAw6BDIASQxHBDIAQQxNBDIAOQxUBDIAMgxaBDIAbgw1BDIAZgw8BDIAXwxCBDIATwxPBDIARwxVBDIAQAxcBDIAOAxiBDIAdAw9BDIAbQxDBDIAZQxKBDIAVgxWBDIATgxdBDIARgxjBDIAPgxqBDIAewxFBDIAcwxLBDIAawxRBDIAXAxeBDIAVAxlBDIATQxrBDIARQxxBDIAeQxTBDIAcgxZBDIAYgxmBDIAWwxsBDIAUwxzBDIASwx5BDIAgAxaBDIAeAxhBDIAaQxuBDIAYQx0BDIAWQx6BDIAUgyBBDIAhgxiBDIAfgxpBDIAbwx1BDIAZwx8BDIAYAyCBDIAWAyIBDIAhQxwBDIAdQx9BDIAbgyDBDIAZgyKBDIAXgyQBDIAiwx4BDIAfAyFBDIAdAyLBDIAbAyRBDIAZQyYBDIAggyMBDIAegyTBDIAcwyZBDIAawygBDIAiQyUBDIAgQyaBDIAeQyhBDIAcQynBDIAjwycBDIAhwyiBDIAgAypBDIAeAyvBDIAWwwQBDQAVQwIBDQATwwABDQASQz4AzQAQwzwAzQAPQzoAzQANgzgAzQAMAzYAzQAKgzQAzQAOQyNBDQAQQyGBDQAMwyFBDQAOwx+BDQALQx9BDQANQx3BDQAJwx1BDQALwxvBDQAIAxtBDQAKAxnBDQAGgxlBDQAIgxfBDQAFAxdBDQAHAxXBDQADgxWBDQAFgxPBDQACAxOBDQAEAxIBDQAAQxGBDQACQxABDQA+ws+BDQAAww4BDQA0wvUAzYA6QvRAzYA4QvXAzYA2QvcAzYA7wvZAzYA5wvfAzYA3wvlAzYABQzVAzYA9QvhAzYA7QvnAzYA5AvtAzYACwzeAzYA+gvpAzYA8gvvAzYA6gv1AzYAEQzmAzYAAAzxAzYA+Av3AzYA8Av9AzYAFgzuAzYABgz5AzYA/gv/AzYA9gsFBDYAHAz2AzYADAwCBDYABAwHBDYA/AsNBDYAIgz+AzYAEgwKBDYACgwQBDYAAQwVBDYAKAwGBDYAGAwSBDYADwwYBDYABwwdBDYALgwOBDYAHQwaBDYAFQwgBDYADQwmBDYAPAwRBDYAMwwXBDYAIwwiBDYAGwwoBDYAEwwuBDYAQQwZBDYAOQwfBDYAKQwqBDYAIQwwBDYAGQw2BDYALwwyBDYAJww4BDYAHww+BDYAHQy+AzUAFwy2AzUAEQyuAzUABQyeAzUA/wuWAzUA+QuOAzUA8wuGAzUAJgx3AzUAHgx9AzUALAx/AzUAJAyFAzUAMwyHAzUAKwyNAzUAOQyPAzUAMQyVAzUAPwyWAzUANwydAzUARQyeAzUAPQykAzUASwymAzUAQwysAzUAUQyuAzUASQy0AzUAVwy2AzUATwy8AzUAXQy+AzUAVQzEAzUAYwzGAzUAWwzMAzUAaQzOAzUAYQzUAzUAbwzWAzUAZwzcAzUAdQzeAzUAbQzkAzUAewzmAzUAdAzsAzUAegz0AzUA8wu4AzMA7AuwAzMA5guoAzMA2QuZAzMA0wuRAzMAzAuJAzMA5Qu2AzMA3guvAzMA0QufAzMAywuXAzMAxQuQAzMA3Qu9AzMA1gu1AzMAygulAzMAwwueAzMAvQuWAzMAzwu7AzMAwgusAzMAvAukAzMAtQucAzMAuguyAzMAtAuqAzMArgujAzMAswu5AzMArAuxAzMApgupAzMAowuVAzQAsguIAzQAuguCAzQAwgt8AzQAnAuNAzQArAuAAzQAtAt6AzQAvAt0AzQAlguFAzQApgt5AzQArgtyAzQAtgtsAzQAkAt9AzQAoAtxAzQAqAtrAzQAsAtkAzQAigt1AzQAmgtpAzQAoQtjAzQAqQtdAzQAhAttAzQAkwthAzQAmwtbAzQAowtVAzQAjQtZAzQAlQtTAzQAhwtRAzQAlgshAywApQsuAywArAs1AywApQs8AywAsws8AywAuwtDAywAwgtKAywAyQtRAywA0AtYAywA2AtfAywA3wtlAywA2AttAywA5gtsAywA3wt0AywAUgsqAwIAUgs0AwIAUQtIAwIAUQtSAwIAUAtcAwIAUAtmAwIAXAsgAwIAXAsqAwIAXAs0AwIAWwtIAwIAWwtSAwIAWgtcAwIAWgtmAwIAZgshAwIAZgsrAwIAZgs1AwIAZQtJAwIAZQtTAwIAZAtdAwIAZAtnAwIAcAshAwIAcAsrAwIAcAs1AwIAbwtJAwIAbwtTAwIAbgtdAwIAbgtnAwIAegshAwIAegsrAwIAegs1AwIAeQtJAwIAeQtTAwIAeAtdAwIAeAtnAwIARguIAxAATwuLAxAATQuUAxAAXwt6AxAAWQuOAxAAVguXAxAAUwuhAxAAaAt9AxAAYwuQAxAAYAuaAxAAXQukAxAAcguAAxAAbAuTAxAAaQudAxAAZwumAxAAewuDAxAAdguWAxAAcwugAxAAcAupAxAAfwuZAxAAfQuiAxAAegusAxAAiQucAxAAhgulAxAAgwuvAxAAkwueAxAAggsiBDYAkgsWBDYAmwsQBDYAowsKBDYAfAsZBDYAjQsOBDYAlQsIBDYAnQsCBDYAdwsRBDYAhwsGBDYAjwsABDYAlwv6AzYAcQsJBDYAgQv9AzYAiQv4AzYAkQvyAzYAawsBBDYAewv1AzYAgwvwAzYAiwvqAzYAXwvBAyIAVwu7AyIAWgvJAyIAUQvEAyIAVAvSAyIATAvMAyIATwvaAyIARgvUAyIAQQvdAyIAPgvzAyIAOAv7AyIAMAv2AyIAvQtPBDQAxQtJBDQAzQtDBDQAtwtHBDQAvwtBBDQAxgs7BDQAsQtABDQAuAs5BDQAwAszBDQAmwtEBDQAqgs4BDQAsgsxBDQAugsrBDQAjQtCBDQAlAs8BDQApAswBDQArAsqBDQAtAsjBDQAhgs6BDQAjgs0BDQAngsoBDQApgsiBDQArgscBDQA8QsyBDUA+QssBDUA6wsqBDUA9AskBDUA5gsiBDUA7gscBDUA4AsaBDUA6AsUBDUA2gsSBDUA4gsMBDUA1AsKBDUA3AsEBDUAzgsCBDUA1gv8AzUAyAv6AzUA0Av0AzUAwgvyAzUAygvsAzUAvAvqAzUAxAvkAzUAtgviAzUAvgvcAzUAsAvaAzUAuAvUAzUAqgvSAzUADQyXBDUA/wuWBDUABwyQBDUA+QuOBDUAAQyIBDUA8wuGBDUA+guABDUA7At+BDUA9At4BDUA5gt2BDUA7gtwBDUA4AtuBDUA6AtoBDUAygtyBDUA2gtmBDUA4gtgBDUAxAtqBDUA1AteBDUA3AtYBDUAzgtWBDUA1gtQBDUAiAxwB08AkgxuB08AXwxuB08AaQxsB08AfQxoB08AhwxmB08AkAxkB08AVAxmB08AXQxkB08AZwxiB08AewxeB08AhQxcB08AjgxbB08AUgxcB08AWwxaB08AZQxYB08AeQxVB08AgwxTB08AjQxRB08AWgxQB08AYwxPB08AdwxLB08AgQxJB08AiwxHB08AWAxHB08AYQxFB08AdQxBB08Afww/B08AiQw9B08AYAw7B08Acww3B08AfQw1B08AhwwzB08AcQwtB08AewwrB08AhQwpB08AbwwjB08AeQwiB08AgwwgB08AbgwaB08AdwwYB08AgQwWB08AbAwQB08AdQwOB08AfwwMB08AfQwCB08AsQzLBzcAmwzOBzcArAzDBzcAtAy9BzcAvAy4BzcAxQyyBzcAlgzGBzcApgy7BzcArgy1BzcAtwyvBzcAkAy+BzcAoAyyBzcAqQytBzcAsQynBzcAigy2BzcAmwyqBzcAowylBzcAqwyfBzcAhQytBzcAlQyiBzcAnQycBzcApgyXBzcAfwylBzcAjwyaBzcAmAyUBzcAoAyOBzcAeQydBzcAigySBzcAkgyMBzcAmgyGBzcAowyBBzcAdAyVBzcAhAyJBzcAjAyEBzcAlQx+BzcAnQx4BzcAbgyMBzcAfgyBBzcAaAyEBzcAeQx5BzcAYwx8BzcAzAtaBiAAxwtiBiAAwgtrBiAA1QtfBiAA0AtoBiAA3QtlBiAA2AttBiAA5gtqBiAA7gtvBiAA6Qt4BiAA9wt1BiAA8Qt9BiAA/wt6BiAA+guDBiAACAx/BiAAAgyIBiAAEAyFBiAACwyNBiAA2wrqBSwA0wrjBSwAzArcBSwAxQrVBSwA1AoqBiMA3AowBiMA5Qo2BiMA7Qo7BiMA9QpBBiMA/QpHBiMABgtMBiMADgtSBiMAFgtYBiMAHgtdBiMAJwtjBiMALwtpBiMANwtuBiMA4AqtAykA6AqzAykA7wq6AykA9wrAAykABgvNAykADQvUAykAFQvaAykAHAvhAykA5wqlAykA7gqrAykA9gqyAykA/Qq5AykADAvGAykAFAvMAykAGwvTAykAIwvZAykA7QqdAykA9QqkAykA/AqqAykABAuxAykAEwu+AykAGgvFAykAIgvLAykAKgvSAykAAwujAykACgupAykAGQu3AykAIQu9AykAKQvEAykAMAvKAykAIAuvAykAKAu2AykALwu8AykANwvDAykALguuAykANgu1AykAPQu7AykAPws1AyUAQgtDAyUAOgs9AyUAMQs3AyUAPAtLAyUANAtFAyUALAs/AyUANgtTAyUALgtNAyUAJgtHAyUAQAtnAyUAMAtbAyUAKAtVAyUAIAtPAyUAQgt1AyUAOgtvAyUAKgtjAyUAIgtdAyUAGgtXAyUAPAt9AyUANAt3AyUAJAtrAyUAHAtlAyUAFAtfAyUANguFAyUALgt/AyUAFgttAyUADgtnAyUAmwo4Ax0AsQpPAx0AqApLAx0AnwpGAx0AlwpBAx0A2ApwAx0AzwprAx0AxgpnAx0AvgpiAx0ArApYAx0AowpTAx0AmwpPAx0AkgpKAx0A0wp5Ax0Aygp0Ax0AwgpvAx0AuQprAx0ApwphAx0AnwpcAx0AlgpXAx0AjQpTAx0ApwqhAykAnwqaAykAkAqNAykAiAqHAykAgQqAAykAUApZAyUAWApfAyUAYAplAyUAaAprAyUAcApxAyUAcApIAyUAfAo4AyUAggowAyUAiAooAyUAaApCAyUAdAoyAyUAegoqAyUAgAoiAyUAYAo8AyUAbAosAyUAcgokAyUAeAocAyUAZAomAyUAagoeAyUAcAoWAyUAXAogAyUAYgoYAyUAaAoQAyUAVAoaAyUAWgoSAyUAXwoKAyUATAoUAyUAUgoMAyUAVwoEAyUARAoOAyUASQoGAyUATwr+AiUARQpQAygAPQpJAygANQpDAygALgo8AygAJgo2AygAHgowAygAFwopAygADwojAygA';
+const MINA_T='UQ65BQ0ATQ7IBQ0AXw69BQ0AXA7LBQ0Abg7ABQ0Aag7PBQ0ASQ5BBhIAVw5GBhIAZg5LBhIAdA5PBhIAgg5UBhIAww7fBQ4AtQ7bBQ4Apg7XBQ4AnA6DCB4AlQ6QCB4AjQ6dCB4Ahg6qCB4Afg63CB4ApQ7iCCUAog7NCCUArg7WCCUAqw7BCCUAtw7KCCUAtA61CCUAwA6/CCUA2A7OCCoAzg7ZCCoAxA7kCCoAdg4ACSMAfw70CCMAag74CCMAcg7rCCMAXQ7vCCMAZg7jCCMAQQ6DByYAOA6PByYAOg6kByYALg6aByYAMQ6vByYAJQ6mByYA+w0WByAABw4eByAAFA4lByAAIQ4tByAALg41ByAAOw49ByAARw5FByAAVA5NByAAYQ5UByAAlw7PByUAiw7GByUAfw69ByUAcw60ByUAZw6rByUA2Q6xBycAzg6oBycAwg6eBycAtg6VBycAqw6LBycAnw6CBycAkw55BycAiA5vBycAfA5mBycAsg40BysAvQ4+BysAsg5JBysAyA5JBysAvQ5TBysA0g5TBysAyA5eBysAvg5pBysA0w5oBysAyQ5zBysAqg4VByoAtA4KByoAvg7/BioAyA70BioA0g7pBioAPA6pBjcAUQ6tBjcARA62BjcAWQ66BjcATQ7CBjcAYg7GBjcAVQ7OBjcAgw7BBjcAag7SBjcAXg7bBjcAcw7fBjcAZw7nBjcAew7rBjcAbw7zBjcAhA73BjcAeA4ABzcAgA4MBzcAGg60Bh0AIA7IBh0AEg7jBh0ACg7wBh0ALQ7QBh0AHw7qBh0AGA73Bh0ALA7xBh0AJQ7+Bh0AOQ75Bh0AMg4GBx0ARg4ABx0APw4NBx0AUw4HBx0ATA4UBx0AWQ4bBx0AMg5fBhcAQA5lBhcATg5rBhcAWw5wBhcAaQ52BhcAdw58BhcAhQ6CBhcAsA1UBhEAvw1ZBhEAzQ1dBhEA2w1iBhEA6g1mBhEA+A1qBhEABg5vBhEAFQ5zBhEAIw53BhEADw6pBhEAEw6aBhEAAQ6kBhEABQ6WBhEA8g2gBhEA9w2SBhEA5A2cBhEA6A2NBhEA1Q2XBhEA2g2JBhEAxw2TBhEAyw2FBhEAuQ2PBhEAvQ2ABhEAqg2KBhEArw18BhEAnA2GBhEAoA13BhEAjA2kBh0AhQ2yBh0Amg2sBh0Akg25Bh0Apw2zBh0AoA3ABh0AtA26Bh0ArQ3HBh0AwQ3BBh0Aug3OBh0Azg3IBh0Axw3VBh0A2w3QBh0A1A3dBh0A6Q3XBh0A4Q3kBh0A9g3eBh0A7w3rBh0AVg0bByIAbw0sByIAew00ByIAiA08ByIAUg0GByIAXg0OByIAdw0fByIAhA0nByIAkA0wByIAWg36BiIAZg0CByIAfw0TByIAjA0bByIAmA0jByIAdw3PBh0AhA3WBh0Akg3eBh0Anw3lBh0ArA3sBh0AuQ3zBh0Axg37Bh0A0w0CBx0A4A0JBx0Axw1YBx8A1A1fBx8Azw1LBx8A2w1TBx8A1g0+Bx8A4w1GBx8A6w1vByUAAw6BByUADw6KByUAGw6UByUA9A1jByUADA51ByUAGA5+ByUAJA6IByUA/g1XByUAFQ5pByUAIQ5zByUALQ58ByUAIA49CCQAFw5JCCQADw5VCCQABg5hCCQA/Q1tCCQAgw2PCCMAkA2XCCMAjA2CCCMAmA2LCCMAlQ12CCMAoQ1/CCMAnQ1qCCMAqg1yCCMApg1eCCMAsg1mCCMAMw1CCCMAPw1KCCMAWA1cCCMAZA1kCCMAcA1tCCMAYA1PCCMAbQ1YCCMAeQ1gCCMAaQ1DCCMAdQ1MCCMAgg1UCCMAVQ0uCCEASQ0mCCEAPA0eCCEAKA0iCCEAMA0WCCEAGw0aCCEAqwwDB0EAsgwRB0EAuAweB0EAqgwlB0EAvgwsB0EAsQwyB0EA4AwtB0EAxQw5B0EAtwxAB0EA5gw6B0EAywxHB0EAvQxNB0EA+gxCB0EA7AxIB0EA0QxVB0EAxAxbB0EAtgxhB0EA2AxiB0EAygxpB0EAvAxvB0EA3gxwB0EA0Ax2B0EAwwx9B0EA1wyEB0EAyQyKB0EAzwyYB0EAGg0GCCgADw38BygA+gz+BygAAw3zBygA7gz1BygA+AzpBygA4gzrBygA7AzfBygA1wzhBygA4QzWBygAywzYBygA1QzMBygAwAzOBygAyQzDBygAbg1GBRsAYQ0/BRsARg0xBRsAOA0qBRsAKw0kBRsAEA0WBRsAZw1TBRsAWg1MBRsAPw0/BRsAMg04BRsAJA0xBRsACQ0jBRsAYA1gBRsAUw1ZBRsAOA1MBRsAKw1FBRsAHQ0+BRsAAw0xBRsAzg0YBhIA3A0dBhIA6g0iBhIA+A0mBhIABw4rBhIAFQ4vBhIAIw40BhIA5A2XBRQA3w2lBRQA8g2cBRQA7Q2qBRQAAA6hBRQA+w2vBRQADw6mBRQACQ60BRQAHQ6sBRQAFw66BRQAKw6xBRQAJQ6/BRQAMw7EBRQAgA1dBRwAjg1kBRwAmw1rBRwAlA14BRwAqA1yBRwAoQ1/BRwAtQ15BRwArg2GBRwAvA2NBRwAyQ2UBRwAPAw4BDIAMQxBBDIARgxDBDIAOgxNBDIAZgw8BDIATwxPBDIARAxYBDIAcAxHBDIAWQxaBDIATQxkBDIAeQxTBDIAYgxmBDIAVwxvBDIAgwxeBDIAbAxxBDIAYAx7BDIAdQx9BDIAagyHBDIAfwyJBDIAcwySBDIAiQyUBDIAfQyeBDIAXgwUBDQAVQwIBDQATAz8AzQAQwzwAzQAOgzkAzQAMAzYAzQAJwzMAzQANgyJBDQALQx9BDQAJAxxBDQAGgxlBDQAEQxaBDQACAxOBDQA/gtCBDQA3QvZAzYA8gvdAzYA5gvmAzYA+gvpAzYA7gvyAzYAAwz1AzYA9wv+AzYADAwCBDYAAAwKBDYAFQwOBDYACAwXBDYAHQwaBDYAEQwjBDYAJgwmBDYAGgwvBDYAFwy2AzUABQyeAzUA/AuSAzUA8wuGAzUALAx/AzUANgyLAzUAPwyWAzUASAyiAzUAUQyuAzUAWgy6AzUAYwzGAzUAbAzSAzUAdQzeAzUAfwzqAzUA6AuzAzMA1QucAzMAzAuQAzMAygulAzMAwAuaAzMAvguvAzMAtQujAzMAswu5AzMAqQt9AzQAtQtzAzQAoAtxAzQArAtoAzQAlwtlAzQAogtcAzQAjQtZAzQArAs1AywAtwtAAywAwgtKAywAzQtUAywA2AtfAywA4gtpAywAVwsqAwIAVgtIAwIAVgtXAwIAVQtmAwIAZgsrAwIAZQtJAwIAZQtYAwIAZAtnAwIAdQsrAwIAdAtJAwIAdAtYAwIAcwtnAwIATwuLAxAAXguPAxAAWgudAxAAbAuTAxAAaAuiAxAAewuXAxAAdgumAxAAiQucAxAAhQuqAxAAkAsSBDYAnAsJBDYAhwsGBDYAkwv9AzYAfgv5AzYAigvxAzYAXwvBAyIAVwvNAyIAPgvzAyIAvQtPBDQAyQtGBDQAtAtDBDQAvws6BDQAqgs4BDQAtgsuBDQAiQs+BDQAoQssBDQArQsjBDQA8QsyBDUA6AsmBDUA4AsaBDUA1wsOBDUAzgsCBDUAxQv2AzUAvAvqAzUAswveAzUAqgvSAzUA+QuOBDUA7wuCBDUA5gt2BDUA3QtqBDUA1AteBDUAjAxqB08AXQxkB08AewxeB08AigxcB08AWwxVB08AeAxQB08AhwxNB08AdQxBB08AhAw+B08AcgwyB08AgQwvB08AbwwjB08AfgwhB08AbQwVB08AewwSB08ArwzHBzcAuwy/BzcApgy7BzcAsgyyBzcAngyuBzcAqgymBzcAlQyiBzcAogyaBzcAjQyWBzcAmQyNBzcAhAyJBzcAkQyBBzcAfAx9BzcA1QtfBiAAzQtsBiAA4gtnBiAA7gtvBiAA+wt3BiAACAx/BiAAFAyHBiAA3AowBiMA6Qo5BiMA9QpBBiMAAQtKBiMADgtSBiMAGgtbBiMAJwtjBiMAMwtsBiMA5wqsAykA8gq2AykACQvJAykAFAvTAykAIAvdAykA8QqhAykA/AqqAykAEwu+AykAHgvIAykAKgvSAykAHQuzAykAKAu9AykAMwvGAykAMguxAykAPQu7AykAQgtDAyUANgs6AyUAOQtPAyUALQtGAyUAMAtbAyUAJAtSAyUAPwt5AyUAJwtnAyUAGwteAyUAEgtqAyUApgpEAx0AmQo9Ax0A1ApuAx0AxgpnAx0ArApYAx0AnwpRAx0AkgpKAx0AkAqNAykAhQqEAykAVApcAyUAYAplAyUAbApuAyUAdAoyAyUAfQomAyUAaAopAyUAcQodAyUAXAogAyUAZQoUAyUAUAoXAyUAWQoLAyUATAoCAyUAPQpJAygAMQpAAygAJgo2AygAGgosAygADwojAygA';
 /* Rocky hills built as models (the open DEM is too coarse for them): Jabal Al-Rahmah and Jabal Al-Nour */
 const HILLS={
- rahma:{a:150,b:120,rot:.35,h:68,pw:1.15,amp:4.2,f:1,step:4,nb:520,bs:[2.5,5.5],tones:[[.74,.6,.43],[.66,.52,.37],[.8,.68,.5]],bc:[.72,.58,.41]},
- nour:{a:340,b:270,rot:-.5,h:330,pw:1.9,amp:15,f:.4,step:7,nb:1100,bs:[4,11],tones:[[.5,.43,.36],[.42,.36,.31],[.57,.49,.4]],bc:[.47,.4,.34]}};
+ rahma:{a:225,b:180,rot:.35,h:96,pw:1.15,amp:5.5,f:.7,step:5,nb:800,bs:[3.5,7.5],tones:[[.74,.6,.43],[.66,.52,.37],[.8,.68,.5]],bc:[.72,.58,.41]},
+ nour:{a:380,b:300,rot:-.5,h:330,pw:1.9,amp:15,f:.4,step:7,nb:1100,bs:[4,11],tones:[[.5,.43,.36],[.42,.36,.31],[.57,.49,.4]],bc:[.47,.4,.34]}};
 const RAHMA=HILLS.rahma;
 function hillH(H,u,v){const r=Math.hypot(u/H.a,v/H.b);if(r>=1)return 0;const t=1-r,f=H.f;
   const n=Math.sin(u*.09*f+1.3)*Math.cos(v*.11*f-.7)+.6*Math.sin(u*.21*f-v*.17*f+2.1)+.35*Math.sin(u*.43*f+v*.39*f)+.2*Math.cos(u*.8*f-v*.7*f);
@@ -1003,15 +1008,44 @@ function stairway(h,path,w,mat,wall){for(let k=0;k<path.length-1;k++){const [x,z
 function pilgrims(h,P){const pp=new Float32Array(P.length*3);P.forEach(([x,z],k)=>{pp[k*3]=x;pp[k*3+1]=h.HY(x,z)+1.1;pp[k*3+2]=z});
   const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));const pts=new THREE.Points(pg,pilgrimMat());pts.frustumCulled=false;h.g.add(pts)}
 const onEll=(H,an,r)=>{const u=Math.cos(an)*H.a*r,v=Math.sin(an)*H.b*r,cr=Math.cos(H.rot),sr=Math.sin(H.rot);return [u*cr-v*sr,u*sr+v*cr]};
+/* Muzdalifah: the open gravel plain where pilgrims spend the night, light masts, and Al-Mash'ar Al-Haram mosque
+   (90 x 56 m, two 32 m minarets; drawn 1.6x like the other sites). A representative model: the real place is about 10 km from Al-Haram */
+function buildMuzdalifah(c,C){const dem=c.dem,y=dem.hy(C[0],C[1]),g=new THREE.Group();g.position.set(C[0],y,C[1]);c.grp.add(g);
+  let sd=5;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const pl=new THREE.Shape();pl.absellipse(0,0,205,150,0,Math.PI*2,false,0);g.add(mesh(extrudeY(pl,7,-6.4),lmMat('#b8a98d',.05)));
+  const k=1.6,W=90*k,D=56*k,cream=lmMat('#efe8da',.12,1),stone=lmMat('#e2d8c4',.08),gold=lmMat('#e3c06c',.7),win=lmMat('#d9cfbb',.06,0,null,1),lamp=lmMat('#ffd98a',1.7);
+  const m=new THREE.Group();m.position.set(-40,0,-10);g.add(m);
+  m.add(mesh(new THREE.BoxGeometry(W+8,1.6,D+8).translate(0,.8,0),stone));
+  m.add(mesh(new THREE.BoxGeometry(W,13*k,D).translate(0,1.6+6.5*k,0),cream));
+  m.add(mesh(new THREE.BoxGeometry(W+2,.8,D+2).translate(0,1.6+13*k,0),lmMat('#d8b874',.3)));
+  m.add(mesh(new THREE.BoxGeometry(W*.62,4,D*.55).translate(0,2.8+13*k,0),stone));[-1,1].forEach(q=>{const dm=mesh(new THREE.SphereGeometry(7,18,10,0,Math.PI*2,0,Math.PI/2),cream,q*W*.18,4.8+13*k,0);m.add(dm)});
+  // portico along the east front
+  m.add(mesh(new THREE.BoxGeometry(8,9*k,D*.8).translate(0,1.6+4.5*k,0),cream).translateX(W/2+4));
+  // two minarets flanking the east entrance
+  [-1,1].forEach(sg=>{const t=new THREE.Group();t.position.set(W/2+2,1.6,sg*(D/2-4));m.add(t);const H=32*k;
+    t.add(mesh(new THREE.BoxGeometry(6,H*.55,6).translate(0,H*.275,0),cream));
+    t.add(mesh(new THREE.CylinderGeometry(4.6,4.6,1.4,8).translate(0,H*.55+.7,0),gold));
+    t.add(mesh(new THREE.CylinderGeometry(2.6,3,H*.3,8).translate(0,H*.55+1.4+H*.15,0),cream));
+    t.add(mesh(new THREE.CylinderGeometry(3.8,3.8,1.2,8).translate(0,H*.85+1.4,0),gold));
+    t.add(mesh(new THREE.ConeGeometry(2.6,H*.15,8).translate(0,H*.925+2,0),gold));
+    const lg=glowSprite('rgba(255,236,190,.8)','rgba(255,200,120,.2)',18);lg.position.set(0,H*.85+3,0);t.add(lg)});
+  // light masts over the plain
+  const mg=new THREE.CylinderGeometry(.7,.9,34,6).translate(0,17,0);for(let a=0;a<6.283;a+=.42)[.55,.9].forEach(r=>{const x=Math.cos(a)*205*r,z=Math.sin(a)*150*r;if(Math.abs(x+40)<W/2+20&&Math.abs(z+10)<D/2+20)return;
+    g.add(mesh(mg,stone,x,0,z));g.add(mesh(new THREE.BoxGeometry(3.6,1.4,3.6),lamp,x,34,z));const s=glowSprite('rgba(255,236,196,.55)','rgba(255,206,140,.12)',34);s.position.set(x,34,z);g.add(s)});
+  // pilgrims resting on the plain
+  const P=[];for(let n=0;n<5200;n++){const x=(rnd()-.5)*410,z=(rnd()-.5)*300;if((x/205)**2+(z/150)**2>.96)continue;if(Math.abs(x+40)<W/2+6&&Math.abs(z+10)<D/2+6)continue;P.push(x,1.2,z)}
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const pts=new THREE.Points(pg,pilgrimMat());pts.frustumCulled=false;g.add(pts);
+  c.grp.add(beam(C[0]-40,y+45,C[1]-10,'#f3dfa6',220,34,.18));
+  rise(c,g,1800,1400,'back')}
 /* Jabal Al-Rahmah: granite hill, white stairway, the pillar on the summit, pilgrims in white */
 function buildRahma(c,C){const H=HILLS.rahma,h=buildHill(c,C,H,11),rnd=h.rnd;
   boulders(h,H,(x,z)=>{const [u,v]=hillUV(H,x,z);return Math.abs(Math.atan2(v/H.b,u/H.a)-1.85)<.24});
-  const N=44,steps=[];for(let k=0;k<=N;k++){const t=k/N;steps.push(onEll(H,1.75+.28*t,(1-t)*.98))}
-  stairway(h,steps,10,lmMat('#f2efe7',.3),lmMat('#e9e5dc',.22));
-  const top=h.top;h.g.add(mesh(new THREE.CylinderGeometry(11,12,2.4,24),lmMat('#f2efe7',.3),0,top+.4,0));
-  h.g.add(mesh(new THREE.BoxGeometry(2.6,10,2.6).translate(0,5,0),lmMat('#f6f4ee',.45),0,top+1.6,0));
-  h.g.add(mesh(new THREE.BoxGeometry(3.1,1.2,3.1).translate(0,.6,0),lmMat('#d9d1bf',.2),0,top+11.6,0));
-  const gl=glowSprite('rgba(255,236,196,.75)','rgba(255,206,140,.18)',70);gl.position.set(0,top+12,0);h.g.add(gl);
+  const N=60,steps=[];for(let k=0;k<=N;k++){const t=k/N;steps.push(onEll(H,1.75+.28*t,(1-t)*.98))}
+  stairway(h,steps,14,lmMat('#f2efe7',.3),lmMat('#e9e5dc',.22));
+  const top=h.top;h.g.add(mesh(new THREE.CylinderGeometry(15,16,3,24),lmMat('#f2efe7',.3),0,top+.4,0));
+  h.g.add(mesh(new THREE.BoxGeometry(3.6,14,3.6).translate(0,7,0),lmMat('#f6f4ee',.45),0,top+2.2,0));
+  h.g.add(mesh(new THREE.BoxGeometry(4.3,1.6,4.3).translate(0,.8,0),lmMat('#d9d1bf',.2),0,top+16.2,0));
+  const gl=glowSprite('rgba(255,236,196,.75)','rgba(255,206,140,.18)',70);gl.position.set(0,top+17,0);h.g.add(gl);
   const P=[];for(let k=0;k<1400;k++){const i=Math.min(N,Math.floor(rnd()*N)),[x,z]=steps[i];P.push([x+(rnd()-.5)*9,z+(rnd()-.5)*9])}
   for(let k=0;k<500;k++){const a=rnd()*6.283,r=rnd()*12;P.push([Math.cos(a)*r,Math.sin(a)*r])}
   for(let k=0;k<1200;k++)P.push(onEll(H,rnd()*6.283,1+rnd()*.12));
@@ -1030,7 +1064,7 @@ function buildNour(c,C){const H=HILLS.nour,h=buildHill(c,C,H,29),rnd=h.rnd;
   const top=h.top;
   // the cave: two great leaning slabs forming the narrow opening, a small ledge before it, warm light inside
   // the cave of Hira: great granite blocks leaning on each other over a narrow dark opening that faces towards Al-Haram, a ledge and a short passage of steps before it (exaggerated in size so it reads on the map)
-  const cv=new THREE.Group();const cp=onEll(H,2.5,.2),cy=h.HY(cp[0],cp[1]);cv.position.set(cp[0],cy-1,cp[1]);cv.rotation.y=-2.5-H.rot+Math.PI/2;cv.scale.setScalar(1.7);
+  const cv=new THREE.Group();const cp=onEll(H,2.5,.2),cy=h.HY(cp[0],cp[1]);cv.position.set(cp[0],cy-1,cp[1]);cv.rotation.y=-2.5-H.rot+Math.PI/2;cv.scale.setScalar(2.5);
   const gr=lmMat('#9a8670',.06),gr2=lmMat('#857360',.05),dark=lmMat('#120c08',0),warm=lmMat('#ffd690',1.8);
   const s1=mesh(new THREE.BoxGeometry(5,17,12).translate(0,8.5,0),gr,-5.2,0,-2);s1.rotation.z=-.28;cv.add(s1);
   const s2=mesh(new THREE.BoxGeometry(5,17,12).translate(0,8.5,0),gr2,5.2,0,-2);s2.rotation.z=.28;cv.add(s2);
@@ -1074,7 +1108,7 @@ function buildJamarat(c,ja,jw,ju){
   const dem=c.dem,dx=ju[0]-ja[0],dz=ju[1]-ja[1],len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len;
   const g=new THREE.Group();g.rotation.y=-Math.atan2(uz,ux);
   let base=1e9;for(let s=JAM.s0;s<=JAM.s1;s+=85)base=Math.min(base,dem.hy(jw[0]+ux*s,jw[1]+uz*s));
-  g.position.set(jw[0],base,jw[1]);c.grp.add(g);
+  g.position.set(jw[0],base,jw[1]);g.scale.set(1.06,1.45,1.6);c.grp.add(g);
   const L=JAM.s1-JAM.s0,mid=(JAM.s1+JAM.s0)/2,lev=[0,12,24,36,48];
   const deck=lmMat('#d6cfc2',.08),stone=lmMat('#ccb185',.08,.55),col=lmMat('#c9c1b3',.06),cyan=lmMat('#4fc3ff',1.3),white=lmMat('#f4f2ec',.28),pill=lmMat('#7a746b',.06),basin=lmMat('#ece6da',.15);
   g.add(mesh(new THREE.BoxGeometry(L,10,84),stone,mid,-4,0));
@@ -1093,9 +1127,9 @@ function buildJamarat(c,ja,jw,ju){
   rise(c,g,1500,1300,'back');
   // tents of Mina: white fireproof tents laid out in the real camp outlines (Overture land use, camp_site)
   const raw=atob(MINA_T),bu=new Int16Array(raw.length>>1);for(let i=0;i<bu.length;i++)bu[i]=raw.charCodeAt(2*i)|(raw.charCodeAt(2*i+1)<<8)<<16>>16;
-  const pts=[];for(let i=0;i+2<bu.length;i+=3){const x=bu[i],z=bu[i+1],an=bu[i+2]*D2R;const ex=x-jw[0],ez=z-jw[1],s=ex*ux+ez*uz,p=-ex*uz+ez*ux;if(s>JAM.s0-30&&s<JAM.s1+30&&Math.abs(p)<70)continue;pts.push([x,dem.hy(x,z),z,an])}
-  if(pts.length){const bg=new THREE.BoxGeometry(8,2.6,8).translate(0,1.3,0),rf=new THREE.ConeGeometry(5.9,3.6,4).rotateY(Math.PI/4).translate(0,4.4,0);
-    const wm=lmMat('#f6f4ee',.3),tb=new THREE.InstancedMesh(bg,lmMat('#e9e6de',.22),pts.length),tr=new THREE.InstancedMesh(rf,wm,pts.length),R=new THREE.Matrix4();
+  const pts=[];for(let i=0;i+2<bu.length;i+=3){const x=bu[i],z=bu[i+1],an=bu[i+2]*D2R;const ex=x-jw[0],ez=z-jw[1],s=ex*ux+ez*uz,p=-ex*uz+ez*ux;if(s>JAM.s0-30&&s<JAM.s1+30&&Math.abs(p)<95)continue;pts.push([x,dem.hy(x,z),z,an])}
+  if(pts.length){const bg=new THREE.BoxGeometry(13,4,13).translate(0,2,0),rf=new THREE.ConeGeometry(9.4,6.5,4).rotateY(Math.PI/4).translate(0,7.25,0);
+    const wm=lmMat('#ffffff',.55),tb=new THREE.InstancedMesh(bg,lmMat('#ece9e1',.4),pts.length),tr=new THREE.InstancedMesh(rf,wm,pts.length),R=new THREE.Matrix4();
     pts.forEach((q,i)=>{M.makeTranslation(q[0],q[1]-.4,q[2]).multiply(R.makeRotationY(-q[3]));tb.setMatrixAt(i,M);tr.setMatrixAt(i,M)});
     c.grp.add(rise(c,tb,2000,900));c.grp.add(rise(c,tr,2000,900))}
 }
@@ -1179,11 +1213,11 @@ function placeLabels(){if(!city)return;const V=viewBox();
     placed.push({x,y:yy,w:L.w,h:L.h});
     L.el.style.transform=`translate(${x}px,${yy+oy}px)`;
   }}
-const LH={clock:640,hira:80,haram:150,nabawi:140,mina:110,jomar:250,rahma:130,namirah:60};
+const LH={clock:640,hira:80,haram:230,nabawi:140,mina:110,jomar:250,rahma:130,namirah:60};
 function lmText(l){const T=LMT[l.k];return T?T[lang]||T.en:[l.n,l.s]}
 function mapLabels(c){
   for(const l of c.lm){const y=l.hy!=null?l.hy:c.dem.hy(l.p[0],l.p[1])+(LH[l.k]||60);
-    const cls=l.k==='haram'||l.k==='nabawi'?' gold holy':l.k==='rahma'||l.k==='rahmaMk'?' gold holy':l.k==='cave'?' gold':l.k==='clock'||l.k==='mina'||l.k==='hira'?' gold':'';
+    const cls=l.k==='haram'||l.k==='nabawi'?' gold holy':l.k==='rahma'||l.k==='rahmaMk'||l.k==='muzd'?' gold holy':l.k==='cave'?' gold':l.k==='clock'||l.k==='mina'||l.k==='hira'?' gold':'';
     const L=addLabel(c,()=>{const [n,s]=lmText(l);return `<div class="lm${cls}"><span class="ic">${svg(l.ic)}</span><span><b>${n}</b><small>${s}</small></span></div>`},'',new THREE.Vector3(l.p[0],y,l.p[1]),{k:l.k})}
   c.hotels.forEach(h=>{const hd=HOTELS[c.key].find(x=>x.id===h.k);const nm=()=>hd?L2(hd.name):h.n;
     const L=addLabel(c,()=>`<button class="hp" aria-label="${t('exploreA').replace('{n}',nm())}"><span class="tag"><span class="ic">${svg('hotel')}</span>${nm()}</span><span class="stem"></span></button>`,'',new THREE.Vector3(h.p[0],h.y+170,h.p[1]),{hotel:h.k});
