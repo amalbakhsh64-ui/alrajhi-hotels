@@ -41,6 +41,18 @@
       fragmentShader: 'uniform vec3 c; uniform float uDraw; uniform float uTime; uniform float uNight; uniform float k; varying float vD; void main(){ if (vD > uDraw) discard; float dash = .65 + .35*step(.5, fract((vD - uTime*26.)/22.)); gl_FragColor = vec4(c*(.8+.4*uNight)*dash, .95*min(1.,k)); }' });
     const o = new THREE.Mesh(geo, m); o.renderOrder = 8; o.frustumCulled = false; return o;
   }
+  // the day / night and growth buttons work with the site: day / night switches the whole site's theme
+  addEventListener('load', () => {
+    const bn = document.getElementById('bNight'), bg = document.getElementById('bGrow');
+    if (bn) bn.onclick = () => { try { parent.__d.setTheme(M().U.uNight.value > 0.5); } catch (e) {} };
+    if (bg) bg.onclick = () => window.__hub.grow(3600);
+    // keep the landmarks list in the free space above the site's hotel cards (they open and close)
+    setInterval(() => { try { const l = document.getElementById('lst'); if (!l || innerWidth <= 700) return;
+      const pd = parent.document, d = pd.getElementById('dock'), ex = pd.getElementById('explore');
+      const r = d && d.getBoundingClientRect(), open = r && r.height > 40 && r.top < innerHeight - 40;
+      const bottom = open ? r.top : (ex ? ex.getBoundingClientRect().top : innerHeight - 80);
+      l.style.maxHeight = Math.max(120, bottom - l.getBoundingClientRect().top - 14) + 'px'; } catch (e) {} }, 400);
+  });
   window.__hub = {
     // hotel: its gold beam and ring over the map (hidden while inside the hotel view, as on the old map)
     hotel(x, z) { if (objs.hotel) return; objs.hotel = beam(x, z, '#e9c06a', 900, 18); objs.hotel.children[0].material.uniforms.a.value = 0.55; M().city.grp.add(objs.hotel); },
@@ -56,6 +68,7 @@
       objs.pois.forEach((g, i) => { g.visible = !!hotelOn; if (g.route) g.route.material.uniforms.uDraw.value = draw[i] || 0;
         const k = hot === i ? 2.2 : 1; g.mark.ringMat.uniforms.k.value = k; g.mark.children[1].scale.setScalar(hot === i ? 190 : 130); });
       window.__lbOff = !!hotelOn;   // the page shows its own service labels in the hotel view
+      document.documentElement.classList.toggle('hotel', !!hotelOn);
     },
     // the city rises (buildings from the centre outwards, landmarks last), keeping day or night as set by the page
     grow(ms) {

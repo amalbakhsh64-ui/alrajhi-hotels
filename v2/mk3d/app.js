@@ -354,7 +354,7 @@ function frame(t) {
   if (window.__pause) { requestAnimationFrame(frame); return; }   // the 360° tour is open over the map
   U.uTime.value = t / 1000;
   if (anim) anim(t);
-  if (!window.__EMBED) ctl.update();   // inside the hotels site the page's own camera drives this one
+  ctl.update();
   if (composer && window.__bloom) composer.render(); else renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }

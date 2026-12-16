@@ -47,7 +47,8 @@ html.day .eyebrow{color:oklch(62% .1 78)}
 .mono{font-variant-numeric:tabular-nums;letter-spacing:.06em}
 
 #app{position:fixed;inset:0;overflow:hidden}
-#mk3d{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;pointer-events:none;background:#040f22}
+#mk3d{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#040f22}
+body.mk3 .hud,body.mk3 .vig,body.mk3 .legend{display:none}
 #gl{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;transition:opacity .35s}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;transition:opacity .8s}
 #labels.intro{opacity:0}
@@ -324,7 +325,7 @@ html:not(.day) .mcard h3{color:var(--ink)}
 </head>
 <body>
 <div id="app">
-  <iframe id="mk3d" src="mk3d/index.html?embed=1" title="Makkah 3D map" tabindex="-1" aria-hidden="true"></iframe>
+  <iframe id="mk3d" src="mk3d/index.html?embed=1" title="Makkah 3D map"></iframe>
   <canvas id="gl" aria-label="3D map"></canvas>
   <div class="vig"></div>
   <div id="labels" class="intro"></div>
@@ -1253,7 +1254,7 @@ let mode='intro';
 /* zoom buttons: + brings the camera closer to the point it looks at, − moves it away */
 function zoomBy(f){if(flying)return;const t0=cam.position.clone(),d=t0.clone().sub(ctl.target),L=d.length(),L2=Math.min(ctl.maxDistance,Math.max(ctl.minDistance,L*f));if(Math.abs(L2-L)<1)return;
   const t1=ctl.target.clone().add(d.multiplyScalar(L2/L));tween(reduce?1:420,k=>{cam.position.lerpVectors(t0,t1,ease(k))})}
-$('zIn').onclick=()=>zoomBy(.68);$('zOut').onclick=()=>zoomBy(1.45);
+$('zIn').onclick=()=>window.__zoom(.68);$('zOut').onclick=()=>window.__zoom(1.45);
 setInterval(()=>{$('zoom').hidden=!(mode==='map'||(mode==='hotel'&&!mobile()))},250);
 async function showCity(key,instant){
   if(flying)return;cityKey=key;setCityText();renderCards();
@@ -1499,28 +1500,41 @@ const mk3Ready=new Promise(ok=>{const t0=performance.now();const chk=()=>{try{co
 const mk3On=()=>!!mk3&&cityKey==='mk'&&!!cities.mk;
 function mk3Key(){if(!mk3K){const o=cities.mk.data.origin;mk3K=geoXZ(o,21.422487,39.826206)}return mk3K}
 function toMk3(v,out){const K=mk3Key(),M=mk3.__m,x=v.x-K[0],z=v.z-K[1];return out.set(x,M.ground(x,z)+(v.y-cities.mk.dem.hy(v.x,v.z))/EX,z)}
-function mk3Sync(){const M=mk3.__m,K=mk3Key(),c=M.camera,tx=ctl.target.x-K[0],tz=ctl.target.z-K[1],dy=M.ground(tx,tz)-cities.mk.dem.hy(ctl.target.x,ctl.target.z);
-  c.position.set(cam.position.x-K[0],cam.position.y+dy,cam.position.z-K[1]);c.quaternion.copy(cam.quaternion);c.updateMatrixWorld();
-  c.projectionMatrix.copy(cam.projectionMatrix);c.projectionMatrixInverse.copy(cam.projectionMatrixInverse);M.ctl.target.set(tx,ctl.target.y+dy,tz);
-  if(!mk3Init){mk3Init=true;const h=cities.mk.hotels[0];if(h)mk3.__hub.hotel(h.p[0]-K[0],h.p[1]-K[1])}
+function mk3Sync(){const M=mk3.__m,K=mk3Key(),c=M.camera;
+  if(mode==='hotel'&&(Math.abs(VO)>.001||Math.abs(VX)>.001))c.setViewOffset(W,H,W*VX,H*VO,W,H);else if(c.view&&c.view.enabled)c.clearViewOffset();c.updateProjectionMatrix();
+  if(!mk3Init){mk3Init=true;const h=cities.mk.hotels[0];if(h)mk3.__hub.hotel(h.p[0]-K[0],h.p[1]-K[1]);M.ctl.addEventListener('start',()=>{autoOrbit=false})}
   const ps=cities.mk.pois;
   if(H3&&!mk3.__poisSet){mk3.__poisSet=1;mk3.__hub.setPois(ps.map(p=>({pts:(p.geo||[]).map(q=>[q[0]-K[0],q[1]-K[1]]),col:p.k==='haram'?'#f2d38a':(CAT[p.c]||'#4fa8ff'),w:p.k==='haram'?9:6.5,p:[p.p[0]-K[0],p.p[1]-K[1]]})))}
   mk3.__hub.update(ps.map(p=>p.route?p.route.material.uniforms.uDraw.value:0),ps.indexOf(hotPoi),mode==='hotel',mode!=='hotel')}
+/* in Makkah the page's flights (to the hotel, to a service, back to the map) move the new map's own camera */
+function mk3To(to){if(to.n)return {p:to.p.clone(),t:to.t.clone()};const M=mk3.__m,K=mk3Key(),T=new THREE.Vector3(to.t.x-K[0],0,to.t.z-K[1]),dy=M.ground(T.x,T.z)-cities.mk.dem.hy(to.t.x,to.t.z);
+  T.y=to.t.y+dy;return {p:new THREE.Vector3(to.p.x-K[0],to.p.y+dy,to.p.z-K[1]),t:T}}
+{const f0=fly;fly=async function(to,ms,arc){if(!mk3On())return f0(to,ms,arc);
+  const M=mk3.__m,c=M.camera,ct=M.ctl,{p:P,t:T}=mk3To(to);flying=true;ct.enabled=false;const p0=c.position.clone(),t0=ct.target.clone();
+  const mid=p0.clone().lerp(P,.5);mid.y=Math.max(p0.y,P.y)+arc;
+  await tween(reduce?1:ms,k=>{const e=ease(k);const a=p0.clone().lerp(mid,e),b=mid.clone().lerp(P,e);c.position.copy(a.lerp(b,e));ct.target.copy(t0.clone().lerp(T,e));c.lookAt(ct.target);onFly&&onFly(e)});
+  onFly=null;flying=false;ct.enabled=true;ct.update()}}
+{const cv0=cityView;cityView=function(c){if(c&&c.key==='mk'&&mk3){const m=mobile();return {n:true,p:new THREE.Vector3(m?3300:2600,m?3300:2400,m?4800:3600),t:new THREE.Vector3(0,80,0)}}return cv0(c)}}
+{const z0=zoomBy;zoomBy=function(f){if(!mk3On())return z0(f);if(flying)return;const M=mk3.__m,c=M.camera,ct=M.ctl,t0=c.position.clone(),d=t0.clone().sub(ct.target),L=d.length(),L2=Math.min(ct.maxDistance,Math.max(ct.minDistance,L*f));if(Math.abs(L2-L)<1)return;
+  const t1=ct.target.clone().add(d.multiplyScalar(L2/L));tween(reduce?1:420,k=>{c.position.lerpVectors(t0,t1,ease(k))})}}
 function mk3Night(instant){if(!mk3)return;const M=mk3.__m,a=M.U.uNight.value,b=day?0:1;if(instant||reduce){M.setNight(b);return}tween(650,k=>M.setNight(a+(b-a)*ease(k)))}
+window.__zoom=f=>zoomBy(f);
 {const st=setTheme;setTheme=function(d,instant){st(d,instant);mk3Night(instant)}}
 
 /* ---------- loop ---------- */
 const clock=new THREE.Clock();
 function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta());U.uTime.value+=dt;if(mk3)mk3.__pause=tourOn;
   if(tourOn){if(!busy)aim();placeSpots();tren.render(tscene,tcam);return}
-  if(!flying){if(autoOrbit&&!reduce){const o=cam.position.clone().sub(ctl.target);o.applyAxisAngle(new THREE.Vector3(0,1,0),dt*.05);cam.position.copy(ctl.target).add(o)}ctl.update()}
+  if(mk3On()){if(!flying&&autoOrbit&&!reduce){const M=mk3.__m,o=M.camera.position.clone().sub(M.ctl.target);o.applyAxisAngle(new THREE.Vector3(0,1,0),dt*.05);M.camera.position.copy(M.ctl.target).add(o)}}
+  else if(!flying){if(autoOrbit&&!reduce){const o=cam.position.clone().sub(ctl.target);o.applyAxisAngle(new THREE.Vector3(0,1,0),dt*.05);cam.position.copy(ctl.target).add(o)}ctl.update()}
   if(city){city.hotels.forEach(h=>{const s=h.hover?1.35:1;h.ring.scale.setScalar(s)})}
   {const on=mk3On();if(document.body.classList.contains('mk3')!==on)document.body.classList.toggle('mk3',on)}
-  if(mk3On()){mk3Sync();if(cv.style.opacity!=='0')cv.style.opacity='0';if(MK3.style.visibility!=='visible')MK3.style.visibility='visible'}
-  else{if(MK3.style.visibility!=='hidden'&&(mk3||cityKey!=='mk'))MK3.style.visibility='hidden';ren.render(scene,cam)}
+  if(mk3On()){mk3Sync();if(cv.style.opacity!=='0'){cv.style.opacity='0';cv.style.pointerEvents='none'}if(MK3.style.visibility!=='visible')MK3.style.visibility='visible'}
+  else{if(MK3.style.visibility!=='hidden'&&(mk3||cityKey!=='mk'))MK3.style.visibility='hidden';if(cv.style.pointerEvents)cv.style.pointerEvents='';ren.render(scene,cam)}
   placeLabels();coordTick();
 }
-let ct=0;function coordTick(){if(++ct%15||!city)return;const o=city.data.origin;const kx=Math.cos(o[0]*D2R)*MPD,ky=MPD;
+let ct=0;function coordTick(){if(++ct%15||!city)return;if(mk3On()){const M=mk3.__m,tg=M.ctl.target,f=(v,a)=>{const d=Math.floor(v),m=Math.round((v-d)*60);return `${a} ${d}°${String(m).padStart(2,'0')}′`};
+  $('coord').innerHTML=`<b>${f(21.422487-tg.z/MPD,'N')} · ${f(39.826206+tg.x/(Math.cos(21.422487*D2R)*MPD),'E')}</b>${t('alt')} ${Math.round(M.camera.position.y+243)} ${t('m')} · ${t('map3d')}`;return}const o=city.data.origin;const kx=Math.cos(o[0]*D2R)*MPD,ky=MPD;
   const lat=o[0]-ctl.target.z/ky,lon=o[1]+ctl.target.x/kx;const f=(v,a)=>{const d=Math.floor(v),m=Math.round((v-d)*60);return `${a} ${d}°${String(m).padStart(2,'0')}′`};
   $('coord').innerHTML=`<b>${f(lat,'N')} · ${f(lon,'E')}</b>${t('alt')} ${Math.round(cam.position.y)} ${t('m')} · ${t('map3d')}`}
 

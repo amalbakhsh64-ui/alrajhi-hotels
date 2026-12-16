@@ -13,7 +13,10 @@
   #ui button{background:rgba(11,53,103,.75);color:#f4f1ea;border:1px solid rgba(214,176,95,.6);border-radius:20px;padding:8px 14px;font-size:14px;cursor:pointer;backdrop-filter:blur(6px)}
   #ui button:hover{background:rgba(16,76,138,.9)}
   #load{position:fixed;inset:0;display:grid;place-items:center;color:#d6b05f;font-size:18px;letter-spacing:.04em}
-  html.embed #ui,html.embed #lst{display:none!important}
+  /* inside the hotels site: the landmarks list sits on the left below the site's legend, clear of its header, title and hotel cards */
+  html.embed #lst{right:auto;left:14px;top:132px;max-height:calc(100% - 330px);width:min(250px,30vw)}
+  html.embed.hotel #lst{display:none}
+  @media(max-width:700px){html.embed #lst{top:auto;left:10px;right:10px;bottom:84px;width:auto;max-height:none}}
   html.embed #load{display:none}
 </style>
 </head>
