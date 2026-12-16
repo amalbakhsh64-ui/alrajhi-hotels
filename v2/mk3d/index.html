@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مكة المكرمة ثلاثية الأبعاد</title>
+<meta name="claude:search" content="خريطة ثلاثية الأبعاد تفاعلية لمكة المكرمة والمشاعر المقدسة (منى ومزدلفة وعرفات) مبنية من بيانات خرائط مفتوحة، بالمباني والطرق والتضاريس. يدوّر الزائر ويقرّب ويضغط على أهم المعالم مثل الحرم وبرج الساعة وجبل عمر ليطير إليها، ويبدّل بين النهار والليل. ألوان ليلية كحلية مع ذهبي وأفق بنفسجي.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#050b1c;overflow:hidden;font-family:system-ui,sans-serif}
+  canvas{display:block}
+  #ui{position:fixed;top:14px;left:14px;display:flex;gap:8px;z-index:2}
+  #ui button{background:rgba(11,53,103,.75);color:#f4f1ea;border:1px solid rgba(214,176,95,.6);border-radius:20px;padding:8px 14px;font-size:14px;cursor:pointer;backdrop-filter:blur(6px)}
+  #ui button:hover{background:rgba(16,76,138,.9)}
+  #load{position:fixed;inset:0;display:grid;place-items:center;color:#d6b05f;font-size:18px;letter-spacing:.04em}
+  html.embed #ui,html.embed #lst{display:none!important}
+  html.embed #load{display:none}
+</style>
+</head>
+<body>
+<div id="load">جاري بناء مكة…</div>
+<div id="ui">
+  <button id="bNight">ليل / نهار</button>
+  <button id="bGrow">طلوع المدينة</button>
+</div>
+<script>window.__EMBED=/embed/.test(location.search);if(window.__EMBED)document.documentElement.classList.add("embed")</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="landmarks.js"></script>
+<script src="app.js"></script>
+<script src="sites.js"></script>
+<script src="wide.js"></script>
+<script src="labels.js"></script>
+<script src="embed.js"></script>
+</body>
+</html>
