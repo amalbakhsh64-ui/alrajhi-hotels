@@ -13,10 +13,14 @@
   #ui button{background:rgba(11,53,103,.75);color:#f4f1ea;border:1px solid rgba(214,176,95,.6);border-radius:20px;padding:8px 14px;font-size:14px;cursor:pointer;backdrop-filter:blur(6px)}
   #ui button:hover{background:rgba(16,76,138,.9)}
   #load{position:fixed;inset:0;display:grid;place-items:center;color:#d6b05f;font-size:18px;letter-spacing:.04em}
-  /* inside the hotels site: the landmarks list sits on the left below the site's legend, clear of its header, title and hotel cards */
-  html.embed #lst{right:auto;left:14px;top:132px;max-height:calc(100% - 330px);width:min(250px,30vw)}
+  /* inside the hotels site: the landmarks panel opens only from the site's "Explore Makkah landmarks" button */
+  html.embed #lst{display:none;right:auto;left:14px;top:132px;bottom:92px;max-height:none;width:min(280px,34vw);padding:12px;border-radius:18px;background:rgba(5,15,34,.82);border:1px solid rgba(214,176,95,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.45);box-sizing:border-box}
+  html.embed.lmOpen #lst{display:flex}
   html.embed.hotel #lst{display:none}
-  @media(max-width:700px){html.embed #lst{top:auto;left:10px;right:10px;bottom:84px;width:auto;max-height:none}}
+  html.embed #lst .t{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 6px}
+  html.embed #lst .x{min-height:0;width:32px;height:32px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:18px;line-height:1;flex:none}
+  @media(max-width:700px){html.embed #lst{top:auto;left:10px;right:10px;bottom:10px;width:auto;max-height:52%;flex-direction:column;overflow-y:auto}
+    html.embed #lst button{flex:none}html.embed #lst .t{display:flex}}
   html.embed #load{display:none}
 </style>
 </head>

@@ -48,7 +48,7 @@
       const lift = Math.sin(k * Math.PI) * Math.min(900, p0.distanceTo(p1) * 0.35);
       M.camera.position.lerpVectors(p0, p1, k).y += lift; M.ctl.target.lerpVectors(t0, t1, k); if (k >= 1) fly = null; };
   }
-  lst.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
+  lst.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) go(+b.dataset.i); });
   els.forEach(d => d.addEventListener('click', () => go(+d.dataset.i)));
   addEventListener('keydown', e => { if (e.key === 'Escape') fly = null; });
   const v = new THREE.Vector3();

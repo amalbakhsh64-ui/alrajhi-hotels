@@ -46,12 +46,11 @@
     const bn = document.getElementById('bNight'), bg = document.getElementById('bGrow');
     if (bn) bn.onclick = () => { try { parent.__d.setTheme(M().U.uNight.value > 0.5); } catch (e) {} };
     if (bg) bg.onclick = () => window.__hub.grow(3600);
-    // keep the landmarks list in the free space above the site's hotel cards (they open and close)
-    setInterval(() => { try { const l = document.getElementById('lst'); if (!l || innerWidth <= 700) return;
-      const pd = parent.document, d = pd.getElementById('dock'), ex = pd.getElementById('explore');
-      const r = d && d.getBoundingClientRect(), open = r && r.height > 40 && r.top < innerHeight - 40;
-      const bottom = open ? r.top : (ex ? ex.getBoundingClientRect().top : innerHeight - 80);
-      l.style.maxHeight = Math.max(120, bottom - l.getBoundingClientRect().top - 14) + 'px'; } catch (e) {} }, 400);
+    // the panel's title gets a close button; on a phone it also closes after a landmark is picked
+    const l = document.getElementById('lst'), tt = l && l.querySelector('.t');
+    if (tt) { const x = document.createElement('button'); x.className = 'x'; x.setAttribute('aria-label', 'إغلاق'); x.textContent = '×'; tt.appendChild(x);
+      x.addEventListener('click', e => { e.stopPropagation(); try { parent.__lm(false); } catch (er) {} }); }
+    if (l) l.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b && innerWidth <= 700) try { parent.__lm(false); } catch (er) {} });
   });
   window.__hub = {
     // hotel: its gold beam and ring over the map (hidden while inside the hotel view, as on the old map)
