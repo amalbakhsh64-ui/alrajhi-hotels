@@ -47,6 +47,8 @@ html.day .eyebrow{color:oklch(62% .1 78)}
 .mono{font-variant-numeric:tabular-nums;letter-spacing:.06em}
 
 #app{position:fixed;inset:0;overflow:hidden}
+#mk3d{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#040f22}
+body.mk3 .hud,body.mk3 .vig,body.mk3 .legend{display:none}
 #gl{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;transition:opacity .35s}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;transition:opacity .8s}
 #labels.intro{opacity:0}
@@ -104,6 +106,7 @@ html.day .title h1 span{color:oklch(62% .1 78)}
 .lg-r{width:22px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--gold),#ffe7a8)}
 .lg-s{width:22px;height:2px;background:var(--sky)}
 .lg-t{width:12px;height:12px;border-radius:3px;background:#2d6f9a}
+body.mk3 .lg-r{height:5px;background:#4a4f5c radial-gradient(circle,#ffd98a 1.2px,transparent 1.7px) 0 0/6px 5px}body.mk3 .lg-s{background:#6b7080}body.mk3 .lg-t{background:#1a4278;border:0}html.day body.mk3 .lg-t{background:#efe9dc;border:1px solid #cfc6b4}
 html.day .lg-t{background:#c8d2e0;border:1px solid #9fb0c9}
 .dock{position:absolute;left:0;right:0;bottom:0;padding:0 clamp(18px,3vw,40px) 26px}
 .dhead{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:12px}
@@ -318,10 +321,26 @@ html:not(.day) .mcard h3{color:var(--ink)}
 }
 @media (max-width:420px){.brand b{display:none}.tab{padding:7px 9px}}
 @media (prefers-reduced-motion:reduce){.spot .disc,.spot .chev i{animation:none}}
+/* Makkah (new map): a calm screen. Two buttons at the bottom open the hotels or the landmarks, one at a time */
+.xbar{display:contents}.lmx{display:none!important}
+body.mk3 .xbar{display:flex;position:absolute;left:50%;bottom:24px;transform:translateX(-50%);gap:10px;z-index:5;transition:opacity .3s,transform .3s}
+body.mk3 .xbar .explore,body.mk3 .xbar .lmx{display:inline-flex!important;position:static;transform:none;align-items:center;gap:9px;padding:12px 18px;border-radius:0 1rem 0 1rem;font-weight:600;font-size:13.5px;color:var(--heading);border:1px solid color-mix(in oklab,var(--gold) 55%,transparent);box-shadow:var(--shadow-gold);white-space:nowrap}
+body.mk3 .xbar .i:first-child{color:var(--gold)}
+body.mk3 .xbar .explore.hid{opacity:1;pointer-events:auto;transform:none}
+body.mk3.sheet .xbar{opacity:0;pointer-events:none;transform:translate(-50%,20px)}
+body.mk3 .dock{padding:18px clamp(18px,3vw,40px) 22px;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);background:linear-gradient(0deg,var(--page) 55%,color-mix(in oklab,var(--page) 0%,transparent));z-index:6}
+body.mk3 .dock.open{transform:none}
+body.mk3 .dhead{justify-content:flex-start;align-items:center}body.mk3 .dhead .dx{margin-inline-start:auto}
+body.mk3 .dx{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);color:var(--ink);flex:none}
+html[dir=ltr] body.mk3.lmOpen .title{opacity:0;pointer-events:none}
+.title{transition:opacity .3s}
+.hc.soonc .soon b{display:block;font-size:22px;letter-spacing:0;color:var(--gold);margin-top:4px}
+@media (max-width:560px){body.mk3 .xbar{left:10px;right:10px;transform:none;justify-content:center}body.mk3 .xbar .explore,body.mk3 .xbar .lmx{padding:11px 12px;font-size:12.5px;gap:6px;flex:1;justify-content:center}body.mk3 .xbar .i:last-child{display:none}body.mk3.sheet .xbar{transform:translateY(20px)}}
 </style>
 </head>
 <body>
 <div id="app">
+  <iframe id="mk3d" src="mk3d/index.html?embed=1" title="Makkah 3D map"></iframe>
   <canvas id="gl" aria-label="3D map"></canvas>
   <div class="vig"></div>
   <div id="labels" class="intro"></div>
@@ -357,7 +376,7 @@ html:not(.day) .mcard h3{color:var(--ink)}
       <div><span class="lg"><i class="lg-s"></i></span><span data-i="lgS">Street</span></div>
       <div><span class="lg"><i class="lg-t"></i></span><span data-i="lgT">Buildings · 3D</span></div>
     </div>
-    <button class="explore glass" id="explore"><svg class="i" viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 7l8 2v12M3 21h18"/></svg><span id="exL"></span><svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div class="xbar" id="xbar"><button class="explore glass" id="explore"><svg class="i" viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 7l8 2v12M3 21h18"/></svg><span id="exL"></span><svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="explore glass lmx" id="lmX"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="lmL"></span><svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button></div>
     <div class="dock" id="dock">
       <div class="dhead"><b id="dT"></b><span id="dS"></span><button class="dx" id="dX" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
       <div class="cards" id="cards"></div>
@@ -449,7 +468,7 @@ const tween=(ms,fn)=>new Promise(ok=>{const t0=performance.now();(function f(n){
 /* ---------- language ---------- */
 const DICT={
 en:{mk:'Makkah',md:'Madinah',soon:'soon',cP:'Pick a hotel to fly in and see what\'s around it, then step inside in 360°.',legend:'Legend',lgH:'Our hotel',lgM:'Holy sites · 3D',lgL:'Landmark',lgR:'Major road',lgS:'Street',lgT:'Buildings · 3D',
- mkEy:'Hotels map · Makkah Al-Mukarramah',mkH:'Our hotels in <span>Makkah</span>',mkDT:'Hotels in Makkah',mkX:'Explore Makkah hotels',mdX:'Explore Madinah hotels',mkDS:'1 of 5 ready to explore',
+ mkEy:'Hotels map · Makkah Al-Mukarramah',mkH:'Our hotels in <span>Makkah</span>',mkDT:'Hotels in Makkah',mkX:'Explore Makkah hotels',lmX:'Explore Makkah landmarks',moreSoon:'more hotels coming soon',mdX:'Explore Madinah hotels',mkDS:'1 of 5 ready to explore',
  afEy:'Holy sites · Arafat',afP:'The Mount of Mercy in Arafat, where pilgrims stand on the Day of Arafah. 18 km from Al-Haram.',afH:'Jabal <span>Al-Rahmah</span>',afDT:'',afDS:'',afX:'',
  mdEy:'Hotels map · Al-Madinah Al-Munawwarah',mdH:'Our hotels in <span>Madinah</span>',mdDT:'Hotels in Madinah',mdDS:'Hotel details coming soon',
  explore:'Explore in 3D',pkgL:'Package',tba:'To be announced',comingSoon:'Coming soon',hotelN:'Hotel',rateTbc:'Rating to be confirmed',detailsSoon:'Details soon',
@@ -463,7 +482,7 @@ en:{mk:'Makkah',md:'Madinah',soon:'soon',cP:'Pick a hotel to fly in and see what
  tHotel:'Hotel',auto:'Auto tour',thint:'Drag to look around · tap a point to move',enter:'Enter the ',loading:'Loading…',fG:'Second floor',fR:'Room floor',boot:'Makkah & Madinah hotels',
  walk:'min walk',drive:'min drive',m:'m',km:'km',goTo:'Go to ',lift:'Take the lift to ',alt:'ALT',map3d:'3D CITY MAP',exploreA:'Explore {n} in 3D',langBtn:'العربية',brandT:'Our Hotels',brandS:'Makkah · Madinah'},
 ar:{mk:'مكة المكرمة',md:'المدينة المنورة',soon:'قريبًا',cP:'اختر فندقًا لتطير إليه وتشاهد ما حوله، ثم ادخله بجولة 360°.',legend:'دليل الخريطة',lgH:'فندقنا',lgM:'المشاعر المقدسة · ثلاثي الأبعاد',lgL:'معلم',lgR:'طريق رئيسي',lgS:'شارع',lgT:'مبانٍ ثلاثية الأبعاد',
- mkEy:'خريطة الفنادق · مكة المكرمة',mkH:'فنادقنا في <span>مكة المكرمة</span>',mkDT:'فنادق مكة المكرمة',mkX:'استكشف فنادق مكة',mdX:'استكشف فنادق المدينة',mkDS:'1 من 5 جاهز للاستكشاف',
+ mkEy:'خريطة الفنادق · مكة المكرمة',mkH:'فنادقنا في <span>مكة المكرمة</span>',mkDT:'فنادق مكة المكرمة',mkX:'استكشف فنادق مكة',lmX:'استكشف معالم مكة',moreSoon:'فنادق أخرى قريبًا',mdX:'استكشف فنادق المدينة',mkDS:'1 من 5 جاهز للاستكشاف',
  afEy:'المشاعر المقدسة · عرفات',afP:'جبل الرحمة في مشعر عرفات، حيث يقف الحجاج يوم عرفة. على بُعد 18 كم من الحرم.',afH:'جبل <span>الرحمة</span>',afDT:'',afDS:'',afX:'',
  mdEy:'خريطة الفنادق · المدينة المنورة',mdH:'فنادقنا في <span>المدينة المنورة</span>',mdDT:'فنادق المدينة المنورة',mdDS:'تفاصيل الفنادق قريبًا',
  explore:'استكشف ثلاثي الأبعاد',pkgL:'الباقة',tba:'تُعلن قريبًا',comingSoon:'قريبًا',hotelN:'فندق',rateTbc:'التقييم قيد التأكيد',detailsSoon:'التفاصيل قريبًا',
@@ -1195,7 +1214,7 @@ function placeLabels(){if(!city)return;const V=viewBox();
   const placed=[];const lg=mode==='map'?legendRect():null;
   for(const L of city.labels){
     if(!L.vis){L.el.style.display='none';continue}
-    tmpV.copy(L.pos).project(cam);let x=(tmpV.x+1)/2*W,y=(1-tmpV.y)/2*H;const behind=tmpV.z>1;
+    if(mk3On()){if(L.k){L.el.style.display='none';continue}toMk3(L.pos,tmpV).project(mk3.__m.camera)}else tmpV.copy(L.pos).project(cam);let x=(tmpV.x+1)/2*W,y=(1-tmpV.y)/2*H;const behind=tmpV.z>1;
     if(L.edge){const inb=!behind&&x>V.l+60&&x<V.r-60&&y>V.top&&y<V.bot;
       if(!inb){const cx=(V.l+V.r)/2,cy=(V.top+V.bot)/2;let dx=x-cx,dy=y-cy;if(behind){dx=-dx;dy=-dy}
         if(mobile()&&mode!=='map'){const w=L.w||84,ang=Math.atan2(dy,dx);x=dx>=0?W-w/2-8:w/2+8;y=cy+Math.sin(ang)*((V.bot-V.top)/2-34)}
@@ -1240,22 +1259,24 @@ function renderCards(){const hs=HOTELS[cityKey];
   cardsEl.innerHTML=hs.map((h,i)=>h.ready?`<button class="hc" data-h="${h.id}"><div class="ph"><img src="${day&&h.imgD?h.imgD:h.img}" alt="${L2(h.name)}" loading="lazy"><span class="n">${String(i+1).padStart(2,'0')}</span></div>
    <div class="bd"><h3>${L2(h.name)}</h3><span class="ar">${svg('pin')}${L2(h.area)}</span><div class="row"><span class="stars">${starsHtml(h.stars)}</span></div>
    <div class="row"><span class="pkg">${svg('cube')}${t('pkgL')} · ${h.pkg||t('tba')}</span></div><span class="go3d">${t('explore')} <svg class="i flip" viewBox="0 0 24 24">${IC.arrow}</svg></span></div></button>`
-   :`<button class="hc" disabled><div class="ph"><div class="soon">${svg('hotel')}${t('comingSoon')}</div><span class="n">${String(i+1).padStart(2,'0')}</span></div><div class="bd"><h3>${t('hotelN')} ${i+1}</h3><span class="ar">${svg('pin')}${t(cityKey)}</span><div class="row"><span class="stars">${starsHtml(0,1)}</span></div><div class="row"><span class="pkg">${svg('cube')}${t('pkgL')} · ${t('tba')}</span></div></div></button>`).join('');
+   :null).filter(Boolean).join('')+(()=>{const n=hs.filter(h=>!h.ready).length;return n?`<button class="hc soonc" disabled><div class="ph"><div class="soon">${svg('hotel')}${t('comingSoon')}<b dir="ltr">+${n}</b></div></div><div class="bd"><h3>${n} ${t('moreSoon')}</h3><span class="ar">${svg('pin')}${t(cityKey)}</span><div class="row"><span class="pkg">${svg('cube')}${t('pkgL')} · ${t('tba')}</span></div></div></button>`:''})();
+  0&&`<button class="hc" disabled><div class="ph"><div class="soon">${svg('hotel')}${t('comingSoon')}</div><span class="n">${String(i+1).padStart(2,'0')}</span></div><div class="bd"><h3>${t('hotelN')} ${i+1}</h3><span class="ar">${svg('pin')}${t(cityKey)}</span><div class="row"><span class="stars">${starsHtml(0,1)}</span></div><div class="row"><span class="pkg">${svg('cube')}${t('pkgL')} · ${t('tba')}</span></div></div></button>`;
   cardsEl.querySelectorAll('.hc[data-h]').forEach(b=>{b.onclick=()=>openHotel(b.dataset.h);
     b.onmouseenter=()=>{const h=city&&city.hotels.find(x=>x.k===b.dataset.h);if(h)h.hover=1};b.onmouseleave=()=>{const h=city&&city.hotels.find(x=>x.k===b.dataset.h);if(h)h.hover=0}})}
-function setCityText(){$('cP').dataset.i=cityKey==='af'?'afP':'cP';$('cP').textContent=t($('cP').dataset.i);$('exL').textContent=t(cityKey+'X');$('cEy').textContent=t(cityKey+'Ey');$('cH').innerHTML=t(cityKey+'H');$('dT').textContent=t(cityKey+'DT');$('dS').textContent=t(cityKey+'DS');$('toMapL').textContent=t(cityKey==='mk'?'backMk':'backMd');
+function setCityText(){$('cP').dataset.i=cityKey==='af'?'afP':'cP';$('cP').textContent=t($('cP').dataset.i);$('exL').textContent=t(cityKey+'X');$('lmL').textContent=t('lmX');$('cEy').textContent=t(cityKey+'Ey');$('cH').innerHTML=t(cityKey+'H');$('dT').textContent=t(cityKey+'DT');$('dS').textContent=t(cityKey+'DS');$('toMapL').textContent=t(cityKey==='mk'?'backMk':'backMd');
   document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.city===(cityKey==='af'?'mk':cityKey)));document.body.classList.toggle('isAf',cityKey==='af')}
 let mode='intro';
 
 /* zoom buttons: + brings the camera closer to the point it looks at, − moves it away */
 function zoomBy(f){if(flying)return;const t0=cam.position.clone(),d=t0.clone().sub(ctl.target),L=d.length(),L2=Math.min(ctl.maxDistance,Math.max(ctl.minDistance,L*f));if(Math.abs(L2-L)<1)return;
   const t1=ctl.target.clone().add(d.multiplyScalar(L2/L));tween(reduce?1:420,k=>{cam.position.lerpVectors(t0,t1,ease(k))})}
-$('zIn').onclick=()=>zoomBy(.68);$('zOut').onclick=()=>zoomBy(1.45);
+$('zIn').onclick=()=>window.__zoom(.68);$('zOut').onclick=()=>window.__zoom(1.45);
 setInterval(()=>{$('zoom').hidden=!(mode==='map'||(mode==='hotel'&&!mobile()))},250);
 async function showCity(key,instant){
   if(flying)return;cityKey=key;setCityText();renderCards();
   let fresh=false;if(!cities[key]){cities[key]=await buildCity(key);mapLabels(cities[key]);fresh=true}
-  if(city&&city!==cities[key]){const old=city;await tween(reduce?1:350,k=>cv.style.opacity=1-k);scene.remove(old.grp);old.labels.forEach(l=>l.el.style.display='none')}
+  if(mk3&&key!=='mk'){cv.style.opacity='0';if(cities.mk&&city===cities.mk){scene.remove(cities.mk.grp);cities.mk.labels.forEach(l=>l.el.style.display='none')}}
+  if(city&&city!==cities[key]){const old=city;if(cv.style.opacity==='0')cv.style.opacity='0';else await tween(reduce?1:350,k=>cv.style.opacity=1-k);scene.remove(old.grp);old.labels.forEach(l=>l.el.style.display='none')}
   city=cities[key];scene.add(city.grp);VO=key==='af'?0:mobile()?.06:.16;VX=0;applyVO();themeCity(city);
   U.uFocus.value.set(0,0,0,-1);U.uFogD.value=key==='mk'?.00006:.00011;const ex=city.data.ext;U.uExt.value.set(ex[0],ex[1],ex[2],ex[3]);
   U.uHira.value.w=key==='mk'?1:0;
@@ -1293,7 +1314,7 @@ function hotelOffsets(){if(mobile()){const pr=$('panel').getBoundingClientRect()
 function hotelView(h){const tg=new THREE.Vector3(h.p[0],h.y+48,h.p[1]);return {t:tg,p:sph(tg,mobile()?440:340,62,168)}}
 async function openHotel(id){
   if(flying||!city||mode!=='map')return;const h=city.hotels.find(x=>x.k===id);if(!h)return;mode='hotel';curHotel=h;
-  $('dock').classList.remove('open');$('explore').classList.remove('hid');
+  $('dock').classList.remove('open');$('explore').classList.remove('hid');setLm(false);
   $('uiMap').classList.add('off');cardsEl.querySelectorAll('.hc').forEach(b=>b.classList.toggle('on',b.dataset.h===id));
   city.labels.forEach(L=>{if(L.group==='map')L.vis=false});
   $('panel').classList.remove('open');$('more').setAttribute('aria-expanded','false');$('more').firstElementChild.textContent=t('more');
@@ -1377,7 +1398,11 @@ function setTheme(d,instant){day=d;document.documentElement.classList.toggle('da
   const step=k=>{FOG.copy(f0).lerp(T.fog,k);scene.background.copy(b0).lerp(T.bg,k);U.uBg.value.copy(e0).lerp(T.edge,k);U.uDay.value=d0+((d?1:0)-d0)*k;Object.values(cities).forEach(themeCity)};modelTheme();cardImg();
   if(instant||reduce)step(1);else tween(650,k=>step(ease(k)))}
 $('theme').onclick=()=>setTheme(!day);
-$('explore').onclick=()=>{$('dock').classList.add('open');$('explore').classList.add('hid')};$('dX').onclick=()=>{$('dock').classList.remove('open');$('explore').classList.remove('hid')};
+$('explore').onclick=()=>{setLm(false);$('dock').classList.add('open');$('explore').classList.add('hid');sheetTick()};$('dX').onclick=()=>{$('dock').classList.remove('open');$('explore').classList.remove('hid');sheetTick()};
+/* the landmarks panel lives in the new map; only one of the two panels is open at a time */
+let lmOpen=false;function sheetTick(){document.body.classList.toggle('sheet',lmOpen||$('dock').classList.contains('open'))}
+function setLm(v){lmOpen=!!v;document.body.classList.toggle('lmOpen',lmOpen);try{mk3.document.documentElement.classList.toggle('lmOpen',lmOpen)}catch(e){}sheetTick()}
+window.__lm=setLm;$('lmX').onclick=()=>{$('dock').classList.remove('open');$('explore').classList.remove('hid');setLm(true)};
 function cardImg(){const im=document.querySelector('.hc[data-h=elaf] img');if(im)im.src=day?'a/elaf_card_day.jpg':'a/elaf_card.jpg'}
 
 /* ---------- language ---------- */
@@ -1488,29 +1513,63 @@ function closeTour(){stopAuto();TV.classList.remove('on');tourOn=false;try{histo
 $('startTour').onclick=()=>{if(startId==='quad'){quadModal(true);return}openTour(startId)};$('tBack').onclick=closeTour;
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').hidden)quadModal(false);else if(tourOn)closeTour();else if(mode==='hotel')closeHotel()}});
 
+/* ---------- Makkah: the new 3D map (mk3d/) draws the city, the holy sites and the mountains; this page keeps
+   the camera, the hotel view with its services and routes, the labels and the 360° tour. Madinah stays on the page's own map. ---------- */
+const MK3=$('mk3d');let mk3=null,mk3K=null,mk3Init=false;
+const mk3Ready=new Promise(ok=>{const t0=performance.now();const chk=()=>{try{const w=MK3.contentWindow;if(w&&w.__m&&w.__m.ready&&w.__m.wideReady&&w.__hub){mk3=w;ok(w);return}}catch(e){ok(null);return}
+  if(performance.now()-t0>90000){ok(null);return}setTimeout(chk,150)};chk()});
+const mk3On=()=>!!mk3&&cityKey==='mk'&&!!cities.mk;
+function mk3Key(){if(!mk3K){const o=cities.mk.data.origin;mk3K=geoXZ(o,21.422487,39.826206)}return mk3K}
+function toMk3(v,out){const K=mk3Key(),M=mk3.__m,x=v.x-K[0],z=v.z-K[1];return out.set(x,M.ground(x,z)+(v.y-cities.mk.dem.hy(v.x,v.z))/EX,z)}
+function mk3Sync(){const M=mk3.__m,K=mk3Key(),c=M.camera;
+  if(mode==='hotel'&&(Math.abs(VO)>.001||Math.abs(VX)>.001))c.setViewOffset(W,H,W*VX,H*VO,W,H);else if(c.view&&c.view.enabled)c.clearViewOffset();c.updateProjectionMatrix();
+  if(!mk3Init){mk3Init=true;const h=cities.mk.hotels[0];if(h)mk3.__hub.hotel(h.p[0]-K[0],h.p[1]-K[1]);M.ctl.addEventListener('start',()=>{autoOrbit=false})}
+  const ps=cities.mk.pois;
+  if(H3&&!mk3.__poisSet){mk3.__poisSet=1;mk3.__hub.setPois(ps.map(p=>({pts:(p.geo||[]).map(q=>[q[0]-K[0],q[1]-K[1]]),col:p.k==='haram'?'#f2d38a':(CAT[p.c]||'#4fa8ff'),w:p.k==='haram'?9:6.5,p:[p.p[0]-K[0],p.p[1]-K[1]]})))}
+  mk3.__hub.update(ps.map(p=>p.route?p.route.material.uniforms.uDraw.value:0),ps.indexOf(hotPoi),mode==='hotel',mode!=='hotel')}
+/* in Makkah the page's flights (to the hotel, to a service, back to the map) move the new map's own camera */
+function mk3To(to){if(to.n)return {p:to.p.clone(),t:to.t.clone()};const M=mk3.__m,K=mk3Key(),T=new THREE.Vector3(to.t.x-K[0],0,to.t.z-K[1]),dy=M.ground(T.x,T.z)-cities.mk.dem.hy(to.t.x,to.t.z);
+  T.y=to.t.y+dy;return {p:new THREE.Vector3(to.p.x-K[0],to.p.y+dy,to.p.z-K[1]),t:T}}
+{const f0=fly;fly=async function(to,ms,arc){if(!mk3On())return f0(to,ms,arc);
+  const M=mk3.__m,c=M.camera,ct=M.ctl,{p:P,t:T}=mk3To(to);flying=true;ct.enabled=false;const p0=c.position.clone(),t0=ct.target.clone();
+  const mid=p0.clone().lerp(P,.5);mid.y=Math.max(p0.y,P.y)+arc;
+  await tween(reduce?1:ms,k=>{const e=ease(k);const a=p0.clone().lerp(mid,e),b=mid.clone().lerp(P,e);c.position.copy(a.lerp(b,e));ct.target.copy(t0.clone().lerp(T,e));c.lookAt(ct.target);onFly&&onFly(e)});
+  onFly=null;flying=false;ct.enabled=true;ct.update()}}
+{const cv0=cityView;cityView=function(c){if(c&&c.key==='mk'&&mk3){const m=mobile();return {n:true,p:new THREE.Vector3(m?3300:2600,m?3300:2400,m?4800:3600),t:new THREE.Vector3(0,80,0)}}return cv0(c)}}
+{const z0=zoomBy;zoomBy=function(f){if(!mk3On())return z0(f);if(flying)return;const M=mk3.__m,c=M.camera,ct=M.ctl,t0=c.position.clone(),d=t0.clone().sub(ct.target),L=d.length(),L2=Math.min(ct.maxDistance,Math.max(ct.minDistance,L*f));if(Math.abs(L2-L)<1)return;
+  const t1=ct.target.clone().add(d.multiplyScalar(L2/L));tween(reduce?1:420,k=>{c.position.lerpVectors(t0,t1,ease(k))})}}
+function mk3Night(instant){if(!mk3)return;const M=mk3.__m,a=M.U.uNight.value,b=day?0:1;if(instant||reduce){M.setNight(b);return}tween(650,k=>M.setNight(a+(b-a)*ease(k)))}
+window.__zoom=f=>zoomBy(f);
+{const st=setTheme;setTheme=function(d,instant){st(d,instant);mk3Night(instant)}}
+
 /* ---------- loop ---------- */
 const clock=new THREE.Clock();
-function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta());U.uTime.value+=dt;
+function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta());U.uTime.value+=dt;if(mk3)mk3.__pause=tourOn;
   if(tourOn){if(!busy)aim();placeSpots();tren.render(tscene,tcam);return}
-  if(!flying){if(autoOrbit&&!reduce){const o=cam.position.clone().sub(ctl.target);o.applyAxisAngle(new THREE.Vector3(0,1,0),dt*.05);cam.position.copy(ctl.target).add(o)}ctl.update()}
+  if(mk3On()){if(!flying&&autoOrbit&&!reduce){const M=mk3.__m,o=M.camera.position.clone().sub(M.ctl.target);o.applyAxisAngle(new THREE.Vector3(0,1,0),dt*.05);M.camera.position.copy(M.ctl.target).add(o)}}
+  else if(!flying){if(autoOrbit&&!reduce){const o=cam.position.clone().sub(ctl.target);o.applyAxisAngle(new THREE.Vector3(0,1,0),dt*.05);cam.position.copy(ctl.target).add(o)}ctl.update()}
   if(city){city.hotels.forEach(h=>{const s=h.hover?1.35:1;h.ring.scale.setScalar(s)})}
-  ren.render(scene,cam);placeLabels();coordTick();
+  {const on=mk3On();if(document.body.classList.contains('mk3')!==on)document.body.classList.toggle('mk3',on)}
+  if(mk3On()){mk3Sync();if(cv.style.opacity!=='0'){cv.style.opacity='0';cv.style.pointerEvents='none'}if(MK3.style.visibility!=='visible')MK3.style.visibility='visible'}
+  else{if(MK3.style.visibility!=='hidden'&&(mk3||cityKey!=='mk'))MK3.style.visibility='hidden';if(cv.style.pointerEvents)cv.style.pointerEvents='';ren.render(scene,cam)}
+  placeLabels();coordTick();
 }
-let ct=0;function coordTick(){if(++ct%15||!city)return;const o=city.data.origin;const kx=Math.cos(o[0]*D2R)*MPD,ky=MPD;
+let ct=0;function coordTick(){if(++ct%15||!city)return;if(mk3On()){const M=mk3.__m,tg=M.ctl.target,f=(v,a)=>{const d=Math.floor(v),m=Math.round((v-d)*60);return `${a} ${d}°${String(m).padStart(2,'0')}′`};
+  $('coord').innerHTML=`<b>${f(21.422487-tg.z/MPD,'N')} · ${f(39.826206+tg.x/(Math.cos(21.422487*D2R)*MPD),'E')}</b>${t('alt')} ${Math.round(M.camera.position.y+243)} ${t('m')} · ${t('map3d')}`;return}const o=city.data.origin;const kx=Math.cos(o[0]*D2R)*MPD,ky=MPD;
   const lat=o[0]-ctl.target.z/ky,lon=o[1]+ctl.target.x/kx;const f=(v,a)=>{const d=Math.floor(v),m=Math.round((v-d)*60);return `${a} ${d}°${String(m).padStart(2,'0')}′`};
   $('coord').innerHTML=`<b>${f(lat,'N')} · ${f(lon,'E')}</b>${t('alt')} ${Math.round(cam.position.y)} ${t('m')} · ${t('map3d')}`}
 
 /* ---------- boot: the city rises, then the holy sites are built ---------- */
 size();applyLang();if(day)setTheme(true,true);
 const bar=$('bootBar');
-buildCity('mk',p=>bar.style.width=(p*100)+'%').then(async c=>{cities.mk=c;mapLabels(c);bar.style.width='100%';
+buildCity('mk',p=>bar.style.width=(p*90)+'%').then(async c=>{cities.mk=c;mapLabels(c);await mk3Ready;if(mk3)mk3Night(true);bar.style.width='100%';
   const m=location.hash.match(/^#tour\/(\w+)/);
   city=c;cityKey='mk';scene.add(c.grp);themeCity(c);VO=mobile()?.06:.16;applyVO();U.uFogD.value=.00006;const ex=c.data.ext;U.uExt.value.set(ex[0],ex[1],ex[2],ex[3]);
   const v=cityView(c);
   if((m&&m[1] in S)||reduce){cam.position.copy(v.p);ctl.target.copy(v.t);cam.lookAt(v.t);await playBuild(c);U.uHira.value.w=1;$('boot').classList.add('done');requestAnimationFrame(frame);mode='map';$('uiMap').classList.remove('off');LB.classList.remove('intro');if(m)openTour(m[1]);return}
   const K=c.haramK,kt=new THREE.Vector3(K[0],c.dem.hy(K[0],K[1])+30,K[1]);const d0=mobile()?2300:1700;
   cam.position.copy(sph(kt,d0,58,-70));ctl.target.copy(kt);cam.lookAt(kt);c.grp.scale.y=.03;U.uRim.value=0;
-  $('boot').classList.add('done');requestAnimationFrame(frame);
+  $('boot').classList.add('done');requestAnimationFrame(frame);if(mk3)mk3.__hub.grow(3600);
   const build=playBuild(c,3900,e=>{c.grp.scale.y=.03+.97*ease(clamp01(e*2.1));U.uRim.value=clamp01((e-.15)*2);U.uHira.value.w=clamp01((e-.5)*2.2);U.uSweep.value.set(K[0],K[1],e*7000,e<.95?.9*(1-e):0)});
   await fly({t:kt,p:sph(kt,d0*.92,54,-28)},3900,0);await build;
   await fly(v,reduce?1:2800,500);
