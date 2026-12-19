@@ -237,6 +237,7 @@ function buildBuildings(D, at, o = {}) {
     // OSM building parts are measured from the ground of the whole complex
     const y0 = base + mh - (part ? 0 : 3), y1 = base + h;
     if (y1 - y0 < 0.5) continue;
+    const gy = part ? base : y0;   // building parts rise from the ground of the whole complex, so a tower grows as one piece
     let cx = 0, cz = 0; ring.forEach(v => { cx += v.x; cz += v.y; }); cx /= n; cz /= n;
     if ((fl & 1) && !o.wide && Math.hypot(cx + 2.5, cz + 3.3) < 70) continue;   // no estimated footprints inside the mataf
     let r = Math.hypot(cx, cz);
@@ -251,14 +252,14 @@ function buildBuildings(D, at, o = {}) {
       let nx = (c.y - a.y) / L, nz = -(c.x - a.x) / L; if (cw) { nx = -nx; nz = -nz; }
       const V = [[a.x, y0, a.y, u, 0], [c.x, y0, c.y, u + L, 0], [c.x, y1, c.y, u + L, y1 - y0], [a.x, y0, a.y, u, 0], [c.x, y1, c.y, u + L, y1 - y0], [a.x, y1, a.y, u, y1 - y0]];
       const ord = cw ? [0, 2, 1, 3, 5, 4] : [0, 1, 2, 3, 4, 5];
-      for (const o of ord) { const v = V[o]; pos.push(v[0], v[1], v[2]); nrm.push(nx, 0, nz); buv.push(v[3], v[4]); aB.push(y0, y1 - y0); aR.push(r); aS.push(seed); aF.push(flag); }
+      for (const o of ord) { const v = V[o]; pos.push(v[0], v[1], v[2]); nrm.push(nx, 0, nz); buv.push(v[3], v[4]); aB.push(gy, y1 - y0); aR.push(r); aS.push(seed); aF.push(flag); }
       u += L;
     }
     // roof
     let tri; try { tri = THREE.ShapeUtils.triangulateShape(ring, []); } catch (e) { tri = []; }
     for (const t of tri) {
       const o = cw ? [t[0], t[1], t[2]] : [t[0], t[2], t[1]];
-      for (const i of o) { const v = ring[i]; pos.push(v.x, y1, v.y); nrm.push(0, 1, 0); buv.push(v.x, -1); aB.push(y0, y1 - y0); aR.push(r); aS.push(seed); aF.push(flag); }
+      for (const i of o) { const v = ring[i]; pos.push(v.x, y1, v.y); nrm.push(0, 1, 0); buv.push(v.x, -1); aB.push(gy, y1 - y0); aR.push(r); aS.push(seed); aF.push(flag); }
     }
   }
   const g = new THREE.BufferGeometry();

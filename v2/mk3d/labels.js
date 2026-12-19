@@ -1,22 +1,22 @@
 // Landmark labels pinned in 3D + a list to fly to each one
 {
   const L = [
-    { n: 'المسجد الحرام والكعبة', h: 'المطاف', x: 0, z: 0, y: 60, v: [420, 520, 620] },
-    { n: 'أبراج البيت (برج الساعة)', h: '601 م', x: -76, z: 419, y: 610, v: [380, 520, 1150] },
-    { n: 'أبراج الصفوة', h: '160 م', x: 27, z: 335, y: 168, v: [450, 330, 800] },
-    { n: 'جبل عمر', h: 'أبراج حتى 145 م', x: -730, z: 5, y: 155, v: [-330, 400, 380] },
-    { n: 'أبراج الكسوة', h: '140 م', x: -1321, z: -667, y: 148, v: [-900, 380, -250] },
-    { n: 'فندق إيلاف', h: 'نموذج حقيقي', x: 2124, z: -1650, y: 0, v: [2160, 260, -2050], elaf: true },
-    { n: 'مقبرة المعلاة', h: 'مقبرة تاريخية', x: 254, z: -1467, y: 25, v: [560, 300, -1150] },
-    { n: 'جبل النور · غار حراء', h: '642 م فوق سطح البحر', x: 3484, z: -3937, y: 35, v: [2500, 380, -2700] },
-    { n: 'جبل ثور', h: '759 م فوق سطح البحر', x: 2440, z: 5040, y: 35, v: [1400, 420, 3700] },
-    { n: 'جسر الجمرات · منى', h: '4 طوابق فوق الأرضي', x: 4823, z: 180, y: 62, v: [4150, 260, 900] },
-    { n: 'مسجد الخيف · منى', h: 'مشعر منى', x: 5366, z: 814, y: 30, v: [4900, 260, 1400] },
-    { n: 'مخيمات منى', h: 'خيام 8×8 م', x: 6300, z: 1100, y: 14, v: [5300, 420, 2200] },
-    { n: 'مزدلفة · المشعر الحرام', h: 'سهل مزدلفة · مئذنتان 32 م', x: 8942, z: 4038, y: 42, v: [8350, 230, 4600] },
-    { n: 'عرفة', h: 'مخيمات الحجاج في عرفات', x: 16229, z: 6251, y: 60, v: [15200, 900, 7900] },
-    { n: 'مسجد نمرة - عرفات', h: '6 مآذن 60 م', x: 14521, z: 7734, y: 70, v: [13550, 420, 8500] },
-    { n: 'جبل الرحمة · عرفات', h: 'نحو 66 م فوق السهل', x: 16384, z: 7561, y: 14, v: [15950, 160, 7950] },
+    { e: "Al-Masjid Al-Haram & the Kaaba", eh: "The Mataf", n: 'المسجد الحرام والكعبة', h: 'المطاف', x: 0, z: 0, y: 60, v: [420, 520, 620] },
+    { e: "Abraj Al-Bait (Clock Tower)", eh: "601 m", n: 'أبراج البيت (برج الساعة)', h: '601 م', x: -76, z: 419, y: 610, v: [380, 520, 1150] },
+    { e: "Al-Safwah Towers", eh: "160 m", n: 'أبراج الصفوة', h: '160 م', x: 27, z: 335, y: 168, v: [450, 330, 800] },
+    { e: "Jabal Omar", eh: "Towers up to 145 m", n: 'جبل عمر', h: 'أبراج حتى 145 م', x: -730, z: 5, y: 155, v: [-330, 400, 380] },
+    { e: "Al-Kiswah Towers", eh: "140 m", n: 'أبراج الكسوة', h: '140 م', x: -1321, z: -667, y: 148, v: [-900, 380, -250] },
+    { e: "Elaf Hotel", eh: "Real model", n: 'فندق إيلاف', h: 'نموذج حقيقي', x: 2124, z: -1650, y: 0, v: [2160, 260, -2050], elaf: true },
+    { e: "Al-Mu'alla Cemetery", eh: "Historic cemetery", n: 'مقبرة المعلاة', h: 'مقبرة تاريخية', x: 254, z: -1467, y: 25, v: [560, 300, -1150] },
+    { e: "Jabal Al-Nour \u00b7 Cave of Hira", eh: "642 m above sea level", n: 'جبل النور · غار حراء', h: '642 م فوق سطح البحر', x: 3484, z: -3937, y: 35, v: [2500, 380, -2700] },
+    { e: "Jabal Thawr", eh: "759 m above sea level", n: 'جبل ثور', h: '759 م فوق سطح البحر', x: 2440, z: 5040, y: 35, v: [1400, 420, 3700] },
+    { e: "Jamarat Bridge \u00b7 Mina", eh: "4 floors above ground", n: 'جسر الجمرات · منى', h: '4 طوابق فوق الأرضي', x: 4823, z: 180, y: 62, v: [4150, 260, 900] },
+    { e: "Al-Khayf Mosque \u00b7 Mina", eh: "Mina holy site", n: 'مسجد الخيف · منى', h: 'مشعر منى', x: 5366, z: 814, y: 30, v: [4900, 260, 1400] },
+    { e: "Mina camps", eh: "Tents 8×8 m", n: 'مخيمات منى', h: 'خيام 8×8 م', x: 6300, z: 1100, y: 14, v: [5300, 420, 2200] },
+    { e: "Muzdalifah \u00b7 Al-Mash'ar Al-Haram", eh: "Muzdalifah plain · two 32 m minarets", n: 'مزدلفة · المشعر الحرام', h: 'سهل مزدلفة · مئذنتان 32 م', x: 8942, z: 4038, y: 42, v: [8350, 230, 4600] },
+    { e: "Arafah", eh: "Pilgrims' camps at Arafat", n: 'عرفة', h: 'مخيمات الحجاج في عرفات', x: 16229, z: 6251, y: 60, v: [15200, 900, 7900] },
+    { e: "Namirah Mosque \u00b7 Arafat", eh: "6 minarets · 60 m", n: 'مسجد نمرة - عرفات', h: '6 مآذن 60 م', x: 14521, z: 7734, y: 70, v: [13550, 420, 8500] },
+    { e: "Jabal Al-Rahmah \u00b7 Arafat", eh: "About 66 m above the plain", n: 'جبل الرحمة · عرفات', h: 'نحو 66 م فوق السهل', x: 16384, z: 7561, y: 14, v: [15950, 160, 7950] },
   ];
   const css = document.createElement('style');
   css.textContent = `
@@ -48,6 +48,16 @@
       const lift = Math.sin(k * Math.PI) * Math.min(900, p0.distanceTo(p1) * 0.35);
       M.camera.position.lerpVectors(p0, p1, k).y += lift; M.ctl.target.lerpVectors(t0, t1, k); if (k >= 1) fly = null; };
   }
+  // inside the hotels site the names follow the site's language (Arabic / English)
+  let EN = false;
+  function setLang(en) { EN = en; document.documentElement.classList.toggle('en', en);
+    const tt = lst.querySelector('.t'); if (tt && tt.firstChild && tt.firstChild.nodeType === 3) tt.firstChild.nodeValue = en ? 'Top landmarks' : 'أهم المعالم';
+    lst.querySelectorAll('button[data-i]').forEach(b => { const l = L[+b.dataset.i]; b.innerHTML = `${en ? l.e : l.n}<span>${en ? l.eh : l.h}</span>`; });
+    els.forEach((d, i) => { const l = L[i]; d.innerHTML = `<b>${en ? l.e : l.n}</b><i>${en ? l.eh : l.h}</i>`; SZ[i] = null; });
+    const bn = document.getElementById('bNight'), bg = document.getElementById('bGrow');
+    if (bn) bn.textContent = en ? 'Night / Day' : 'ليل / نهار'; if (bg) bg.textContent = en ? 'City rise' : 'طلوع المدينة';
+    const x = lst.querySelector('.x'); if (x) x.setAttribute('aria-label', en ? 'Close' : 'إغلاق'); }
+  if (window.__EMBED) setInterval(() => { let en = false; try { en = parent.document.documentElement.lang === 'en'; } catch (e) {} if (en !== EN) setLang(en); }, 300);
   lst.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) go(+b.dataset.i); });
   els.forEach(d => d.addEventListener('click', () => go(+d.dataset.i)));
   addEventListener('keydown', e => { if (e.key === 'Escape') fly = null; });

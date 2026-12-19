@@ -33,7 +33,7 @@ window.buildLandmarks = function (city, D, at) {
       uniforms: Object.assign({ map: { value: tex }, mapN: { value: texN }, by: { value: B } }, U),
       vertexShader: `varying vec2 vUv; varying float vD; uniform float by; uniform float uGrow; uniform float uMaxR;
         float growK(float r){ float t = clamp((uGrow*(uMaxR+900.) - r)/420., 0., 1.); return t*t*(3.-2.*t); }
-        void main(){ vUv = uv; vec4 w = modelMatrix*vec4(position,1.); float k = max(growK(4300.),0.002); w.y = by+(w.y-by)*k; vec4 mv = viewMatrix*w; vD=-mv.z; gl_Position = projectionMatrix*mv; }`,
+        void main(){ vUv = uv; vec4 w = modelMatrix*vec4(position,1.); float k = max(growK(4250.),0.002); w.y = by+(w.y-by)*k; vec4 mv = viewMatrix*w; vD=-mv.z; gl_Position = projectionMatrix*mv; }`,
       fragmentShader: `uniform sampler2D map; uniform sampler2D mapN; uniform float uNight; varying vec2 vUv;
         void main(){ vec4 t = texture2D(map, vUv); vec4 n = texture2D(mapN, vUv); if (t.a < 0.05) discard;
           vec3 day = t.rgb*0.92; vec3 night = n.rgb*1.15;
@@ -51,13 +51,13 @@ window.buildLandmarks = function (city, D, at) {
       const b = new THREE.Mesh(new THREE.PlaneGeometry(w + 8, 9), pB); b.position.set(x + nx * 10, B + 420, z + nz * 10); b.rotation.y = ry; g.add(b);
     }
     // gold spire + crescent
-    const goldM = mat('#c9a24a', '#ffd879', { by: B });
+    const goldM = mat('#c9a24a', '#ffd879', { by: B, r: 4250 });
     const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 2.4, 22, 12), goldM); sp.position.set(C[0], B + 588, C[1]); g.add(sp);
     const ball = new THREE.Mesh(new THREE.SphereGeometry(2.4, 16, 12), goldM); ball.position.set(C[0], B + 592, C[1]); g.add(ball);
     const cres = new THREE.Mesh(new THREE.TorusGeometry(8.5, 1.7, 10, 40, Math.PI * 1.45), goldM);
     cres.position.set(C[0], B + 603, C[1]); cres.rotation.set(0, Math.PI / 4, Math.PI * 0.775); g.add(cres);
     // green beacons on the crown at night
-    const gl = mat('#2f6d4e', '#57ff9e', { by: B, add: true });
+    const gl = mat('#2f6d4e', '#57ff9e', { by: B, add: true, r: 4250 });
     
     city.clock = { x: C[0], z: C[1], y: B };
   }
